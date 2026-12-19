@@ -762,6 +762,10 @@ const OMP_ACP_FLAVOR: AcpFlavor = {
   failureCause: customFailureCause,
 };
 
+// Gemini and Antigravity agents send this notice as their answer, not as an error.
+const ADMIN_USAGE_LIMIT =
+  /^\s*You['’]ve reached your individual [a-z]+ usage limit set by your administrator\.[\s\S]*$/u;
+
 const CUSTOM_ACP_FLAVOR: AcpFlavor = {
   sessionNotFound: customSessionNotFound,
   sessionStillActive: customSessionStillActive,
@@ -769,6 +773,7 @@ const CUSTOM_ACP_FLAVOR: AcpFlavor = {
   emptyAnswerFailure: customEmptyAnswerFailure,
   turnFailure: customTurnFailure,
   failureCause: customFailureCause,
+  planUsedUpChunk: ADMIN_USAGE_LIMIT,
 };
 
 function antigravityUsageWithCachedInput({ usage }: PromptResponse): DynamicRecord | null {
