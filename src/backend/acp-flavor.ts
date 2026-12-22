@@ -184,6 +184,8 @@ export interface AcpFlavor {
   steerByPromptCapability?: string;
   interruptToolsOnStop?: true;
   streamAnswerBeforePromptReturns?: true;
+  usageUpdatePerResponse?: true;
+  commandBackgroundWaitMs?(argv: readonly string[], input: unknown): number | null;
   thoughtsInsideAnswer?: true;
   thoughtPartIds?: RegExp;
   leadingTaggedThoughts?: true;
@@ -192,6 +194,7 @@ export interface AcpFlavor {
   silentTurnLimitMs?: number;
   unsentBackgroundTurns?: true;
   backgroundJobTurns?: true;
+  backgroundTurnsSentSince?: { tasks: string; jobs: string };
   unsentTaskTurns?: AcpTaskTurns;
   wakesAfterPromptEnds?: true;
   holdsTurnWhileAsking?: true;

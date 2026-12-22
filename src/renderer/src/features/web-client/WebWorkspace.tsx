@@ -238,7 +238,11 @@ import type { GlobalSearchRoutine } from "@openbot/ui/components/GlobalSearch";
 import type { AgentMessage, ComposerThreadMessageMatch } from "@openbot/ui/data";
 import { accountUsageProviderRows } from "@openbot/ui/features/account/account-usage-view";
 import { computeAgentAvatarMoods } from "@openbot/ui/features/agents/agent-avatar-mood";
-import { createFirstAgentDraft, type FirstAgentDraft } from "@openbot/ui/features/agents/FirstAgentSetup";
+import {
+  createFirstAgentDraft,
+  type FirstAgentDraft,
+  type FirstAgentHost,
+} from "@openbot/ui/features/agents/FirstAgentSetup";
 import { BillingDialog } from "@openbot/ui/features/billing/BillingDialog";
 import { createBillingStore } from "@openbot/ui/features/billing/billing-store";
 import { LicenseSection } from "@openbot/ui/features/billing/LicenseSection";
@@ -362,7 +366,7 @@ import {
   sideThreadToOpen,
   withSideThreadAttention,
 } from "../agents/agent-thread-attention";
-import { withHostAccountUsage, withHostProfileAccount } from "../agents/host-provider-accounts";
+import { listAgentsWithAccounts, withHostAccountUsage, withHostProfileAccount } from "../agents/host-provider-accounts";
 import { showMcpStartFailureToast } from "../agents/mcp-start-failure-toast";
 import { showModelSwitchErrorToast } from "../agents/model-switch-error-toast";
 import { createRemoteAgentAdmin, updateRemoteAgent } from "../agents/remote-agent-admin";
@@ -420,7 +424,7 @@ import { OwnerTransferPrompt } from "../servers/OwnerTransferPrompt";
 import { createRemoteChatContent, RemoteChatContentProvider } from "../servers/remote-chat-content";
 import { saveRemoteFrameChannels } from "../servers/remote-workspace-frame";
 import type { HostAgentLimitCalls } from "../servers/ServerAgentLimitSetting";
-import type { HostAgentDefaultsCalls } from "../servers/ServerAgentsSection";
+import type { AgentModelCalls, HostAgentDefaultsCalls } from "../servers/ServerAgentsSection";
 import type { HostServerAuditCalls } from "../servers/ServerAuditSection";
 import type { HostBackgroundCompactionCalls } from "../servers/ServerBackgroundCompactionSetting";
 import type { HostBrowsingMemoryCalls } from "../servers/ServerBrowsingMemorySetting";
@@ -860,6 +864,10 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     }),
   );
   const server = createMemo(() => servers().find((item) => item.active));
+  const agentHost = createMemo((): FirstAgentHost | undefined => {
+    const active = server();
+    return active && servers().length > 1 ? { kind: "server", name: active.name } : undefined;
+  });
   const shownServers = createMemo(() => servers().filter((item) => item.active || item.hidden !== true));
   const hiddenServers = createMemo<HiddenServer[]>(() =>
     servers()
@@ -2461,7 +2469,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
   };
   async function listWebVoicedAgents() {
     const [agents, voices] = await Promise.all([
-      workspace.listShownAgents(),
+      listAgentsWithAccounts(server(), workspace.listShownAgents, providerAdmin.readAccounts),
       workspace.runtime.listAgentVoices?.() ?? { agents: [] },
     ]);
     const byAgent = new Map(voices.agents.map((entry) => [entry.agentId, entry]));
@@ -2472,6 +2480,18 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     if (!write) throw new Error(t("error.team.agentVoicesUnsupported"));
     return write(input);
   }
+  const webAgentModelCalls: AgentModelCalls = {
+    getStatus: () => workspace.runtime.status(),
+    listModels: () => workspace.runtime.models(),
+    listAgents: async (serverId) => {
+      hostAdmin(serverId);
+      return listAgentsWithAccounts(server(), () => workspace.listShownAgents(true), providerAdmin.readAccounts);
+    },
+    updateAgent: async (input, serverId) => {
+      hostAdmin(serverId);
+      await workspace.runtime.updateAgent(input);
+    },
+  };
   const hostAgentDefaultsCalls: HostAgentDefaultsCalls = {
     getAgentDefaultsOverview: (serverId) =>
       hostRequest(serverId)("POST", AGENT_DEFAULTS_ROUTES.settings, decodeAgentDefaultsOverview, {}),
@@ -4708,6 +4728,23 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                         agentDefaults={{
                           calls: hostAgentDefaultsCalls,
                           listAgents: listWebVoicedAgents,
+                          models: {
+                            calls: webAgentModelCalls,
+                            get agentStatus() {
+                              return providerAdmin.status();
+                            },
+                            get customProviders() {
+                              return providerSettings()?.customProviders;
+                            },
+                            onModelsChanged: (listener) =>
+                              workspace.onHostEvent((event) => {
+                                if (
+                                  event.type === "status" &&
+                                  (event.status.phase === "ready" || event.status.phase === "blocked")
+                                )
+                                  listener(workspace.state.host?.hostId ?? "");
+                              }),
+                          },
                           setAgentVoices: setWebAgentVoices,
                           onAgentsChanged: (listener) =>
                             workspace.onHostEvent((event) => {
@@ -4891,6 +4928,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                   runtime={workspace.runtime}
                   capabilities={workspace.state.capabilities}
                   first={firstAgent()}
+                  host={agentHost()}
                   preference={serverSetupChoice()}
                   customProviders={providerSettings()?.customProviders}
                   onManageProviders={providerSettings() ? openProviderSettings : undefined}
