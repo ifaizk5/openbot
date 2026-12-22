@@ -129,6 +129,7 @@ export interface AcpFlavor {
     error: unknown,
     method: "load" | "resume",
   ): "wait-for-start" | "list-sessions" | "confirm-missing" | null;
+  restoreRefusalReplaces?: true;
   stillStarting?(error: unknown): boolean;
   retryableSessionSetupFailure?(error: RequestError, detail: string): string | null;
   lostTurns?: { refusal: RegExp; unsent: RegExp; discard(sessionId: string): readonly string[] };
@@ -823,6 +824,7 @@ const CUSTOM_ACP_FLAVOR: AcpFlavor = {
   turnFailure: customTurnFailure,
   failureCause: customFailureCause,
   planUsedUpChunk: ADMIN_USAGE_LIMIT,
+  restoreRefusalReplaces: true,
 };
 
 function antigravityUsageWithCachedInput({ usage }: PromptResponse): DynamicRecord | null {
