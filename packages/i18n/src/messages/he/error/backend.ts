@@ -113,6 +113,8 @@ export const messages = {
   "error.backend.channelLeadRequired": "יש לבחור מוביל ערוץ זמין או להקצות את המשימה הזו לחבר.",
   "error.backend.channelRoutingTooLong": "הבקשה הזו חורגת ממגבלת הקשר הניתוב. יש לבחור חבר או לשלוח בקשה קצרה יותר.",
   "error.backend.channelTaskMemberRequired": "יש לבחור חבר למשימה הזו.",
+  "error.backend.channelPromptBlocked":
+    "Codex חסם את הבקשה לפני שהמשימה התחילה. אפשר לשנות את הבקשה או להקצות את המשימה מחדש.",
   "error.backend.channelTaskStopped": "נעצרה. אפשר להמשיך או להקצות מחדש את המשימה הזו.",
   "error.backend.channelSteerUnconfirmed":
     "הסוכן לא אישר שקיבל את ההודעה החדשה שלך. בדקו את התשובה האחרונה שלו, ואז המשיכו או הקצו מחדש את המשימה הזו.",
@@ -249,6 +251,8 @@ export const messages = {
   "error.backend.interruptSharedWork":
     "התור של הסוכן הזה עובד על ההודעה שלך וגם על הודעה מהמשתמש או מסוכן אחר. רק המשתמש יכול לעצור אותו, באמצעות עצירת הסוכן בצ'אט של הסוכן הזה.",
   "error.backend.interruptStarting": "הסוכן הזה עדיין מתחיל תור. יש לנסות שוב אחרי שהתור יתחיל.",
+  "error.backend.interruptStartingCancelled":
+    "הבקשות שלך בתור בוטלו. הפעולה עדיין מתחילה. כדי לעצור אותה, יש לנסות שוב אחרי שתתחיל.",
   "error.backend.interruptNoSession": "OpenBot אינו יכול להפסיק את הסוכן הזה כי סשן הספק שלו אינו זמין.",
   "error.backend.memoryTextRequired": "נדרש טקסט לזיכרון.",
   "error.backend.memoryTextTooLong": "טקסט הזיכרון ארוך מדי.",
@@ -292,6 +296,8 @@ export const messages = {
     "השרת לא קיבל את ההתחברות. התחבר שוב. אם הבעיה נמשכת, ודא שהחשבון שלך נמצא באותו אתר או אזור כמו האפליקציה הזו.",
   "error.backend.mcpSignInAccountRefused":
     "השרת דחה את החשבון שאיתו התחברת. יש לוודא שלחשבון הזה יש גישה לשירות. כדי להשתמש בחשבון אחר, יש להתנתק ואז להתחבר שוב.",
+  "error.backend.mcpSignInUnsavedAccountRefused":
+    "השרת דחה את החשבון הזה. יש לבדוק שלחשבון יש הרשאת גישה או לעבור לחשבון אחר בדפדפן ולנסות שוב.",
   "error.backend.mcpSignInClientRefused":
     "שרת ההתחברות לא קיבל את OpenBot כשהתחברות הושלמה. יש להתחבר שוב: OpenBot ירשום את עצמו שוב בשרת.",
   "error.backend.googleSignInNeedsAccount":
@@ -308,6 +314,8 @@ export const messages = {
     "‏OpenBot לא יכול לקבל עכשיו קרדיטים לקריאות ל־{service}. יש לנסות שוב מאוחר יותר.",
   "error.backend.googleAppsMonthlyLimit":
     "‏לשרת הזה לא נשארו החודש קריאות בתשלום לאפליקציות של Google. יש להוסיף קרדיטים ולנסות שוב.",
+  "error.backend.googleCalendarWithheld":
+    "Google דחתה את הבקשה: כלל להגנת נתונים של Google מגן על לוח שנה או אירוע אחד או יותר שבה. OpenBot לא יכול לשנות את הכלל הזה. כדי לקרוא אירועים, יש לנסות שוב עם לוח השנה הראשי בלבד או עם טווח זמן קצר יותר.",
   "error.backend.mcpSignInAppRefused":
     "שרת ההתחברות לא קיבל את אפליקציית ההתחברות של השרת הזה. יש לבדוק את ה-Client ID ואת ה-Client secret של אפליקציית ההתחברות, ואז להתחבר שוב.",
   "error.backend.mcpSignInAppSecretMissing":
@@ -538,6 +546,8 @@ export const messages = {
   "error.backend.browserTypingFocusMoved": "הדף העביר את המוקד מהיעד לפני ההקלדה. לא הוקלד דבר. יש לצלם snapshot חדש.",
   "error.backend.browserTypingFocusMovedWhileTyping":
     "הדף העביר את המוקד לפני שכל הטקסט הוקלד. רק החלק הראשון של הטקסט נמצא בשדה. יש לצלם snapshot חדש ולבדוק את השדה לפני הקלדה נוספת.",
+  "error.backend.browserScreenshotViewportCut":
+    "צילום המסך לא הצליח להציג את כל אזור התצוגה המדומה, כי גודל תצוגת הדפדפן השתנה במהלך הצילום. צלם את המסך שוב.",
   "error.backend.browserTypingSubmitSkipped":
     "הטקסט נמצא בשדה, אבל הדף העביר את המוקד, ולכן Enter לא נשלח. אין להקליד את הטקסט שוב. יש לצלם snapshot חדש.",
   "error.backend.mcpServerHttpCredentials": "השרת ענה {status}. יש לבדוק את מפתח ה-API או פרטי גישה אחרים.",

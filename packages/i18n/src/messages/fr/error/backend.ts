@@ -129,6 +129,8 @@ export const messages = {
   "error.backend.channelRoutingTooLong":
     "Cette demande dépasse la limite de contexte de routage. Sélectionnez un membre ou envoyez une demande plus courte.",
   "error.backend.channelTaskMemberRequired": "Choisissez un membre pour cette tâche.",
+  "error.backend.channelPromptBlocked":
+    "Codex a bloqué la demande avant le début de la tâche. Modifiez la demande ou réattribuez la tâche.",
   "error.backend.channelTaskStopped": "Arrêtée. Continuez ou réassignez cette tâche.",
   "error.backend.channelSteerUnconfirmed":
     "L’agent n’a pas confirmé avoir reçu votre nouveau message. Vérifiez sa dernière réponse, puis continuez ou réassignez cette tâche.",
@@ -287,6 +289,8 @@ export const messages = {
   "error.backend.interruptSharedWork":
     "Le tour de cet agent traite votre message et aussi un message de l’utilisateur ou d’un autre agent. Seul l’utilisateur peut l’arrêter, avec Arrêter l’agent dans le chat de cet agent.",
   "error.backend.interruptStarting": "Cet agent démarre encore un tour. Réessayez après le début du tour.",
+  "error.backend.interruptStartingCancelled":
+    "Vos demandes en attente ont été annulées. Le tour est en cours de démarrage. Pour l’arrêter, réessayez une fois le tour commencé.",
   "error.backend.interruptNoSession":
     "OpenBot ne peut pas interrompre cet agent, car sa session de fournisseur est indisponible.",
   "error.backend.memoryTextRequired": "Le texte du souvenir est requis.",
@@ -336,6 +340,8 @@ export const messages = {
     "Le serveur n'a pas accepté la connexion. Reconnectez-vous. Si le problème persiste, vérifiez que votre compte est sur le même site ou la même région que cette app.",
   "error.backend.mcpSignInAccountRefused":
     "Le serveur a refusé le compte avec lequel vous vous êtes connecté. Vérifiez que ce compte peut utiliser le service. Pour utiliser un autre compte, déconnectez-vous, puis reconnectez-vous.",
+  "error.backend.mcpSignInUnsavedAccountRefused":
+    "Le serveur a refusé ce compte. Vérifiez que le compte a accès au service ou changez de compte dans votre navigateur et réessayez.",
   "error.backend.mcpSignInClientRefused":
     "Le serveur de connexion n’a pas accepté OpenBot à la fin de la connexion. Connectez-vous à nouveau : OpenBot s’enregistre de nouveau auprès du serveur.",
   "error.backend.googleSignInNeedsAccount":
@@ -352,6 +358,8 @@ export const messages = {
     "OpenBot ne peut pas obtenir de crédits pour les appels à {service} pour le moment. Réessayez plus tard.",
   "error.backend.googleAppsMonthlyLimit":
     "Ce serveur n’a plus d’appels payés aux applications Google ce mois-ci. Ajoutez des crédits, puis réessayez.",
+  "error.backend.googleCalendarWithheld":
+    "Google a refusé cette demande : une règle de protection des données de Google protège un ou plusieurs des agendas ou événements qu’elle contient. OpenBot ne peut pas modifier cette règle. Pour lire les événements, réessayez avec l’agenda principal seulement ou une période plus courte.",
   "error.backend.mcpSignInAppRefused":
     "Le serveur de connexion n’a pas accepté l’app de connexion de ce serveur. Vérifiez l’ID client et le secret client de l’app de connexion, puis reconnectez-vous.",
   "error.backend.mcpSignInAppSecretMissing":
@@ -599,6 +607,8 @@ export const messages = {
   "error.backend.browserViewProtected": "La vue du navigateur est protégée pendant l’authentification.",
   "error.backend.browserPreviewPageChanged": "La page du navigateur a changé pendant l’aperçu. Réessayez.",
   "error.backend.browserInputProtected": "La saisie du navigateur est protégée pendant l’authentification.",
+  "error.backend.browserScreenshotViewportCut":
+    "La capture d’écran n’a pas pu afficher toute la zone d’affichage émulée, car la vue du navigateur a changé de taille pendant la capture. Refaites la capture d’écran.",
   "error.backend.mcpServerHttpCredentials":
     "Le serveur a répondu {status}. Vérifiez la clé d’API ou les autres identifiants.",
   "error.backend.mcpServerHttpUrl":

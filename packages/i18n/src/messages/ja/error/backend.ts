@@ -128,6 +128,8 @@ export const messages = {
   "error.backend.channelRoutingTooLong":
     "この依頼はルーティングのコンテキスト上限を超えています。メンバーを選択するか、短い依頼を送信してください。",
   "error.backend.channelTaskMemberRequired": "このタスクのメンバーを選択してください。",
+  "error.backend.channelPromptBlocked":
+    "タスクの開始前に Codex がリクエストをブロックしました。リクエストを変更するか、タスクを再割り当てしてください。",
   "error.backend.channelTaskStopped": "停止しました。このタスクを続行するか、再割り当てしてください。",
   "error.backend.channelSteerUnconfirmed":
     "エージェントは新しいメッセージを受け取ったことを確認していません。最後の返信を確認してから、このタスクを続行するか再割り当てしてください。",
@@ -284,6 +286,8 @@ export const messages = {
     "このエージェントのターンは、あなたのメッセージに加えて、ユーザーまたは別のエージェントからのメッセージも処理しています。停止できるのはユーザーだけで、そのエージェントのチャットの「エージェントを停止」を使います。",
   "error.backend.interruptStarting":
     "このエージェントはまだターンを開始中です。ターンが始まってからもう一度お試しください。",
+  "error.backend.interruptStartingCancelled":
+    "待機中のリクエストをキャンセルしました。ターンはまだ開始処理中です。停止するには、ターンの開始後にもう一度お試しください。",
   "error.backend.interruptNoSession":
     "プロバイダーのセッションを使用できないため、OpenBot はこのエージェントを中断できません。",
   "error.backend.memoryTextRequired": "メモリーのテキストが必要です。",
@@ -332,6 +336,8 @@ export const messages = {
     "サーバーがサインインを受け付けませんでした。もう一度サインインしてください。問題が続く場合は、アカウントがこのアプリと同じサイトまたはリージョンにあることを確認してください。",
   "error.backend.mcpSignInAccountRefused":
     "サーバーは、サインインに使ったアカウントを拒否しました。このアカウントがサービスを使えるか確認してください。別のアカウントを使うには、サインアウトしてからもう一度サインインしてください。",
+  "error.backend.mcpSignInUnsavedAccountRefused":
+    "サーバーがこのアカウントを拒否しました。アクセス権を確認するか、ブラウザーでアカウントを切り替えてから、もう一度お試しください。",
   "error.backend.mcpSignInClientRefused":
     "サインインの完了時に、サインインサーバーが OpenBot を受け付けませんでした。もう一度サインインしてください。OpenBot はサーバーに再登録します。",
   "error.backend.googleSignInNeedsAccount":
@@ -349,6 +355,8 @@ export const messages = {
     "OpenBot は現在 {service} の呼び出しに使うクレジットを取得できません。後でもう一度お試しください。",
   "error.backend.googleAppsMonthlyLimit":
     "このサーバーには今月の有料の Google アプリ呼び出しが残っていません。クレジットを追加してから、もう一度お試しください。",
+  "error.backend.googleCalendarWithheld":
+    "Google がこのリクエストを拒否しました。Google のデータ保護ルールが、含まれるカレンダーまたは予定の一部を保護しています。OpenBot はこのルールを変更できません。予定を読むには、メインのカレンダーだけ、または短い期間でもう一度お試しください。",
   "error.backend.mcpSignInAppRefused":
     "サインインサーバーがこのサーバーのサインインアプリを受け付けませんでした。サインインアプリのクライアント ID とクライアントシークレットを確認してから、もう一度サインインしてください。",
   "error.backend.mcpSignInAppSecretMissing":
@@ -591,6 +599,8 @@ export const messages = {
   "error.backend.browserViewProtected": "認証中はブラウザービューが保護されています。",
   "error.backend.browserPreviewPageChanged": "プレビュー中にブラウザーのページが変わりました。もう一度お試しください。",
   "error.backend.browserInputProtected": "認証中はブラウザーへの入力が保護されています。",
+  "error.backend.browserScreenshotViewportCut":
+    "キャプチャ中にブラウザービューのサイズが変わったため、スクリーンショットにエミュレートしたビューポート全体を表示できませんでした。もう一度スクリーンショットを撮ってください。",
   "error.backend.mcpServerHttpCredentials":
     "サーバーは {status} を返しました。API キーまたはその他の認証情報を確認してください。",
   "error.backend.mcpServerHttpUrl":

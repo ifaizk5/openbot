@@ -11,7 +11,7 @@ import {
   httpSignInChallenge,
   TURNSTILE_SELF_PASS_MS,
 } from "./browser-challenge";
-import { type BrowserOperationError, browserFailure, browserSync } from "./browser-effects";
+import { BrowserInputHold, type BrowserOperationError, browserFailure, browserSync } from "./browser-effects";
 import {
   type BrowserFieldInput,
   BrowserFillFieldsFailure,
@@ -111,7 +111,16 @@ export const enqueueTabOperation = Effect.fn("BrowserTab.enqueue")(function* <A>
           }
           tab.operations = (tab.operations ?? 0) + 1;
           active = yield* Effect.forkIn(
-            browserSync(() => operation(tab, (work) => drains.push(work))).pipe(Effect.flatten, Effect.interruptible),
+            browserSync(() => operation(tab, (work) => drains.push(work))).pipe(
+              Effect.flatten,
+              Effect.provideService(BrowserInputHold, () =>
+                heldByUser(tab.id) ? new BrowserUserControlHeld(tab.id) : null,
+              ),
+              Effect.mapError((failure) =>
+                heldByUser(tab.id) ? browserFailure(new BrowserUserControlHeld(tab.id)) : failure,
+              ),
+              Effect.interruptible,
+            ),
             tab.scope,
             { startImmediately: true },
           );
@@ -414,6 +423,8 @@ const unwindStalledOperation = Effect.fn("BrowserTab.unwind")(function* <A>(
   yield* finishesWithin(Fiber.await(completion), OPERATION_UNWIND_GRACE_MS);
 });
 
+export class OwnerApprovalWait extends Error {}
+
 export const runTabAction = Effect.fn("BrowserTab.action")(
   <A>(
     tab: BrowserHostTab,
@@ -575,7 +586,7 @@ export const runTabAction = Effect.fn("BrowserTab.action")(
                     closed: true as const,
                     ...(tab.openerTabId ? { openerTabId: tab.openerTabId } : {}),
                   };
-                if (!actionRecorded)
+                if (!actionRecorded && !(error.cause instanceof OwnerApprovalWait))
                   tab.diagnostics.action({
                     action,
                     ...(target ? { target: describeBrowserTarget(target) } : {}),

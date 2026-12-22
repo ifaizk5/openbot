@@ -107,6 +107,7 @@ export const messages = {
   "error.backend.channelLeadRequired": "เลือกหัวหน้าช่องที่พร้อมใช้งาน หรือมอบหมายงานนี้ให้สมาชิก",
   "error.backend.channelRoutingTooLong": "คำขอนี้เกินขีดจำกัดบริบทของการกำหนดเส้นทาง เลือกสมาชิกหรือส่งคำขอที่สั้นลง",
   "error.backend.channelTaskMemberRequired": "เลือกสมาชิกสำหรับงานนี้",
+  "error.backend.channelPromptBlocked": "Codex บล็อกคำขอก่อนเริ่มงาน เปลี่ยนคำขอหรือมอบหมายงานนี้ใหม่",
   "error.backend.channelTaskStopped": "หยุดแล้ว ทำต่อหรือมอบหมายงานนี้ใหม่",
   "error.backend.channelSteerUnconfirmed":
     "เอเจนต์ไม่ได้ยืนยันว่าได้รับข้อความใหม่ของคุณ ตรวจสอบคำตอบล่าสุดของเอเจนต์ แล้วดำเนินการต่อหรือมอบหมายงานนี้ใหม่",
@@ -235,6 +236,8 @@ export const messages = {
   "error.backend.interruptSharedWork":
     "รอบของเอเจนต์นี้ทำงานกับข้อความของคุณและข้อความจากผู้ใช้หรือเอเจนต์อื่นด้วย เฉพาะผู้ใช้เท่านั้นที่หยุดได้ โดยใช้ หยุดเอเจนต์ ในแชทของเอเจนต์นั้น",
   "error.backend.interruptStarting": "เอเจนต์นี้ยังกำลังเริ่มรอบ ลองอีกครั้งหลังจากรอบเริ่มแล้ว",
+  "error.backend.interruptStartingCancelled":
+    "ยกเลิกคำขอของคุณที่อยู่ในคิวแล้ว รอบยังอยู่ระหว่างเริ่มต้น หากต้องการหยุดรอบนี้ ให้ลองอีกครั้งหลังจากรอบเริ่มแล้ว",
   "error.backend.interruptNoSession": "OpenBot ขัดจังหวะเอเจนต์นี้ไม่ได้ เพราะเซสชันของผู้ให้บริการไม่พร้อมใช้งาน",
   "error.backend.memoryTextRequired": "ต้องระบุข้อความความจำ",
   "error.backend.memoryTextTooLong": "ข้อความความจำยาวเกินไป",
@@ -276,6 +279,8 @@ export const messages = {
     "เซิร์ฟเวอร์ไม่ยอมรับการลงชื่อเข้าใช้ ลงชื่อเข้าใช้อีกครั้ง หากยังมีปัญหา ตรวจสอบว่าบัญชีของคุณอยู่ในไซต์หรือภูมิภาคเดียวกับแอปนี้",
   "error.backend.mcpSignInAccountRefused":
     "เซิร์ฟเวอร์ปฏิเสธบัญชีที่คุณใช้ลงชื่อเข้าใช้ ตรวจสอบว่าบัญชีนี้ใช้บริการได้ หากต้องการใช้บัญชีอื่น ให้ออกจากระบบ แล้วลงชื่อเข้าใช้อีกครั้ง",
+  "error.backend.mcpSignInUnsavedAccountRefused":
+    "เซิร์ฟเวอร์ปฏิเสธบัญชีนี้ ตรวจสอบว่าบัญชีนี้มีสิทธิ์เข้าถึง หรือเปลี่ยนบัญชีในเบราว์เซอร์แล้วลองอีกครั้ง",
   "error.backend.mcpSignInClientRefused":
     "เซิร์ฟเวอร์ลงชื่อเข้าใช้ไม่ยอมรับ OpenBot ตอนทำการลงชื่อเข้าใช้ให้เสร็จ ลงชื่อเข้าใช้อีกครั้ง: OpenBot จะลงทะเบียนกับเซิร์ฟเวอร์ใหม่",
   "error.backend.googleSignInNeedsAccount": "ลงชื่อเข้าใช้บัญชี OpenBot ก่อน OpenBot ต้องใช้บัญชีนี้เพื่อลงชื่อเข้าใช้ Google ให้เสร็จ",
@@ -288,6 +293,8 @@ export const messages = {
     "{service} หยุดแล้ว: เซิร์ฟเวอร์นี้มีเครดิตไม่พอสำหรับการเรียกแอป Google เพิ่ม เจ้าของหรือผู้ดูแลระบบซื้อเครดิตได้ที่ การตั้งค่าเซิร์ฟเวอร์ > แอป Google",
   "error.backend.googleAppsCreditsUnavailable": "ตอนนี้ OpenBot รับเครดิตสำหรับการเรียก {service} ไม่ได้ โปรดลองอีกครั้งภายหลัง",
   "error.backend.googleAppsMonthlyLimit": "เซิร์ฟเวอร์นี้ไม่มีการเรียกแอป Google แบบชำระเงินเหลือในเดือนนี้ เพิ่มเครดิต แล้วลองอีกครั้ง",
+  "error.backend.googleCalendarWithheld":
+    "Google ปฏิเสธคำขอนี้ เพราะกฎการปกป้องข้อมูลของ Google ปกป้องปฏิทินหรือกิจกรรมอย่างน้อยหนึ่งรายการในคำขอ OpenBot เปลี่ยนกฎนี้ไม่ได้ หากต้องการอ่านกิจกรรม ให้ลองอีกครั้งโดยใช้เฉพาะปฏิทินหลักหรือช่วงเวลาที่สั้นลง",
   "error.backend.mcpSignInAppRefused":
     "เซิร์ฟเวอร์ลงชื่อเข้าใช้ไม่ยอมรับแอปลงชื่อเข้าใช้ของเซิร์ฟเวอร์นี้ ตรวจสอบ client ID และ client secret ของแอปลงชื่อเข้าใช้ แล้วลงชื่อเข้าใช้อีกครั้ง",
   "error.backend.mcpSignInAppSecretMissing":
@@ -528,6 +535,8 @@ export const messages = {
   "error.backend.browserTypingFocusMoved": "หน้าเว็บย้ายโฟกัสออกจากเป้าหมายก่อนพิมพ์ ไม่ได้พิมพ์สิ่งใด ถ่ายสแนปช็อตใหม่",
   "error.backend.browserTypingFocusMovedWhileTyping":
     "หน้าเว็บย้ายโฟกัสออกก่อนที่จะพิมพ์ข้อความครบ ในช่องมีเพียงส่วนแรกของข้อความ ถ่ายสแนปช็อตใหม่และตรวจสอบช่องก่อนพิมพ์อีกครั้ง",
+  "error.backend.browserScreenshotViewportCut":
+    "ภาพหน้าจอแสดงวิวพอร์ตที่จำลองไม่ครบ เพราะมุมมองเบราว์เซอร์เปลี่ยนขนาดระหว่างการจับภาพ ถ่ายภาพหน้าจออีกครั้ง",
   "error.backend.browserTypingSubmitSkipped":
     "ข้อความอยู่ในช่องแล้ว แต่หน้าเว็บย้ายโฟกัสออก จึงไม่ได้ส่ง Enter ห้ามพิมพ์ข้อความซ้ำ ถ่ายสแนปช็อตใหม่",
   "error.backend.mcpServerHttpCredentials": "เซิร์ฟเวอร์ตอบ {status} ตรวจสอบคีย์ API หรือข้อมูลรับรองอื่น",

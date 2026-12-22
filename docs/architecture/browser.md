@@ -882,6 +882,41 @@ host attaches again and sets the override again. A load of another origin clears
 remote Allow without a location gets HTTP 400, so a page on a server never gets the location of the
 server. If the host cannot set the override, the request gets Block.
 
+### A press on the page takes control
+
+A click or a key press of a person on a page that an agent uses in the current turn starts user
+control, the same state as "Take over". Without it, the agent's next `type` moves the cursor to its
+own field and the letters of the person go there. The agent waits until the person clicks "I'm done"
+or leaves the page: closes the full view or opens another tab. A dialog over the page does not end
+the control. A "Take over" that the person clicked does not end when they open another tab.
+
+- It starts only in the full browser view, because only its dock has "I'm done". The renderer tells
+  the host with `offersUserControl` in `browser.setVisible`. The side panel, the separate window and
+  picture in picture do not start it.
+- It does not start on a secret tab, during a takeover or while the person picks an element. A
+  takeover or a secret request on the tab replaces it, so the agent continues after the person
+  answers the request. A "Take over" that the person clicked stays. When a member of a joined server
+  or a "Take over" holds the tab, `submit_secret` waits for the release, as the other tools do. The
+  client of a joined server ends its own press control when a takeover request arrives.
+- The agent's own input does not start it. The host skips a mouse press while an agent press command
+  is in progress (`BrowserCdpEngine.takeSentMousePress`). Electron sends no `before-input-event` for
+  the keys of the agent.
+- An input action in progress stops before its next command (`BrowserInputHold`). The agent gets the
+  usual result: the person gave the page back, and the agent must read it again.
+- When the person pressed in the page less than 60 seconds before the agent's first tool call of the
+  turn and the page still has the focus, that call starts the control and waits. An older press does
+  not, so a routine does not wait for a person who left the computer.
+- The control ends when the turn that uses the page ends, so it does not block a later turn. A
+  "Take over" stays. The client of a joined server knows this only for a turn of the open chat.
+- The press that starts the control is not a step of the user browsing log.
+- On a joined server, the client (`browser-press-hold.ts`) calls the released take route, so the
+  Team API does not change. The first agent action can run before that request arrives. The client
+  releases the tab when it no longer shows it: another tab, an agent with no tab, a channel, a
+  covering page, another server, or when the chat closes during the request.
+
+`scripts/browser-user-control-e2e.ts` covers the host and writes
+`.openbot-build/browser-user-control-e2e/report.json`. CI does not run it.
+
 ### Notes on page elements
 
 The full browser view has a "Comment on elements" button in its address row. It starts the element
@@ -1100,3 +1135,35 @@ that the user approved, and to a message that names the same merchant and amount
 newest code once. Any other case, or a refused code, goes to takeover, or in a routine run to the report.
 `bun run bench:browser-tools --variants=S --tasks=checkout-3ds-inbox-tab,checkout-3ds,checkout-3ds-mismatch`
 checks these cases on a loopback shop, bank frame and inbox.
+
+## Card payments
+
+`openbot_browser.fill_card` fills a saved card. The agent gives the amount in US dollars (converted
+from another currency) and what the payment is for, or says that the page shows no amount. The host
+keeps two limits on a card, in cents: one for each payment and one for each local calendar day
+(`VaultCardLimit`). `checkVaultCardLimit` (`packages/contracts/src/ipc-vault.ts`) decides.
+
+The host fills with no approval only when the site and the card frames are approved, the card has
+limits, the agent gave an amount, and the amount is in both limits. Each other fill asks the owner in
+the chat. A card with no limits asks for each payment, also on an approved site.
+
+- **The amount is what the agent says.** OpenBot does not compare it with the page or with the bank
+  record. The limits stop an agent that follows its instructions; they are not a bank control. A
+  limit at the bank is the only hard limit.
+- The host counts an amount when it allows the fill, also when the shop then does not charge it. An
+  approved payment over the limits also counts to the day. The chat note of the payment comes at the
+  same time, so a fill that stops later also has its note.
+- A form can need more than one fill. The tab remembers the payment that it counted and the card number
+  field, so the same payment in the same field counts one time. A new fill counts again after a
+  navigation, after an address change in the page, and when the shop makes a new form. A fill with no
+  amount always asks.
+- The limits and the amount of the day are in the encrypted Vault file. A `save_vault_item` call of an
+  agent cannot change the limits. A client that saves a card with no `limit` field keeps them.
+
+The approval on the wire is a plain `permissions` approval with a reason text, so each released client
+can answer it. `VaultState.cardPayments` (`vault-v5`) gives the amount, the site and the card of each
+open approval, and the desktop app and the web client then show the payment card in the chat. "Always
+allow" there saves the limits on the card and then accepts the approval, which approves the site. Only
+the owner can answer the approval, so only the owner sees "Always allow". An admin can set the limits
+in the Vault, where an admin can also show, change and delete the card. The phone shows the plain
+approval, and sets the limits in the Vault item form.
