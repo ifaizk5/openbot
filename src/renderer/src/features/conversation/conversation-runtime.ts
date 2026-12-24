@@ -86,6 +86,7 @@ export interface ConversationRuntime {
     | "publishWindowModel"
     | "reload"
     | "stop"
+    | "clearSiteData"
     | "answerPermission"
     | "answerHttpSignIn"
     | "changeElementNotes"
@@ -174,4 +175,12 @@ export interface AgentNotificationLevelCalls {
 
 export function conversationRuntime(props: Pick<ConversationProps, "runtime">): ConversationRuntime {
   return props.runtime ?? window.openbot;
+}
+
+export function discardDraft(
+  agent: Pick<ConversationRuntime["agent"], "discardDraftAttachment">,
+  id: string,
+  serverId: string | undefined,
+): void {
+  void agent.discardDraftAttachment(id, serverId).catch(() => {});
 }

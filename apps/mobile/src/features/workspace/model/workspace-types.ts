@@ -78,6 +78,9 @@ import type {
   CreateRoutineInput,
   CreateWorkflowInput,
   DashboardAction,
+  DashboardPageAction,
+  DashboardPageList,
+  DashboardPageView,
   DashboardRefreshResult,
   DashboardSnapshot,
   DecideWorkflowStepInput,
@@ -90,6 +93,7 @@ import type {
   HostAgentLimit,
   HostAgentLimitInput,
   HostAgentMemoryLimit,
+  HostAgentSkillLimit,
   HostAnalytics,
   HostAnalyticsInput,
   HostBrowsingMemory,
@@ -258,6 +262,7 @@ import type {
 import type { McpManagementInput, McpManagementState } from "@openbot/contracts/openbot-mcp";
 import type { AgentUsageLimits } from "@openbot/contracts/team-protocol/agent-usage-limit-v1";
 import type { AttentionQueueSnapshot } from "@openbot/contracts/team-protocol/attention-queue-v1";
+import type { FollowUpControls, FollowUpControlsChange } from "@openbot/contracts/team-protocol/follow-up-controls-v1";
 import type {
   FollowUpChange,
   FollowUpInclusion,
@@ -384,11 +389,13 @@ export interface MobileBrowserViewSupport {
   navigation: boolean;
   permissions: boolean;
   httpSignIn: boolean;
+  siteData: boolean;
 }
 
 type MobileBrowserTabAction =
   | { type: "navigate"; tabId: string; direction: "back" | "forward" }
   | { type: "reload"; tabId: string }
+  | { type: "clear-site-data"; tabId: string; origin: string }
   | { type: "load"; tabId: string; url: string }
   | { type: "open"; url: string; ownerAgentId: string; ownerThreadId: string | null }
   | { type: "close"; tabId: string };
@@ -480,6 +487,7 @@ export interface MobileWorkspaceContextValue {
   canEditServerIdentity: (serverId: string) => boolean;
   canEditServerAppearance: (serverId: string) => boolean;
   canSendNotifications: (serverId: string) => boolean;
+  agentDeleteRemovesProviderHistory: (serverId: string) => boolean;
   canSetAgentNotificationLevel: (serverId: string) => boolean;
   loadAgentNotificationLevels: (serverId: string) => Promise<AgentNotificationLevelsSnapshot>;
   setAgentNotificationLevel: (
@@ -535,6 +543,9 @@ export interface MobileWorkspaceContextValue {
   canManageAgentMemoryLimit: (serverId: string) => boolean;
   loadAgentMemoryLimit: (serverId: string) => Promise<HostAgentMemoryLimit>;
   setAgentMemoryLimit: (limit: number, serverId: string) => Promise<HostAgentMemoryLimit>;
+  canManageAgentSkillLimit: (serverId: string) => boolean;
+  loadAgentSkillLimit: (serverId: string) => Promise<HostAgentSkillLimit>;
+  setAgentSkillLimit: (limit: number, serverId: string) => Promise<HostAgentSkillLimit>;
   canManageMediaApprovalCredits: (serverId: string) => boolean;
   loadMediaApprovalCredits: (serverId: string) => Promise<MediaApprovalCreditsSetting>;
   setMediaApprovalCredits: (
@@ -808,6 +819,7 @@ export interface MobileWorkspaceContextValue {
   canOrganizeLibrary: (serverId: string) => boolean;
   canUseDashboard: (serverId: string) => boolean;
   canRefreshDashboardCard: (serverId: string) => boolean;
+  canUseDashboardPages: (serverId: string) => boolean;
   canUseCustomWidgets: (serverId: string) => boolean;
   canLoadRoutineCalendar: (serverId: string) => boolean;
   canUseEmail: (serverId: string) => boolean;
@@ -830,6 +842,9 @@ export interface MobileWorkspaceContextValue {
   loadDashboard: (serverId: string) => Promise<DashboardSnapshot>;
   changeDashboard: (action: DashboardAction, serverId: string) => Promise<DashboardSnapshot>;
   refreshDashboardCard: (cardId: string, serverId: string) => Promise<DashboardRefreshResult>;
+  loadDashboardPages: (serverId: string) => Promise<DashboardPageList>;
+  loadDashboardPage: (pageId: string, serverId: string) => Promise<DashboardPageView | null>;
+  changeDashboardPages: (action: DashboardPageAction, serverId: string) => Promise<DashboardPageList>;
   loadCustomWidgets: (serverId: string) => Promise<CustomWidgetSnapshot>;
   changeCustomWidget: (action: CustomWidgetAction, serverId: string) => Promise<CustomWidgetSnapshot>;
   loadCustomWidgetPicture: (serverId: string, widgetId: string, key: string) => Promise<CustomWidgetPicture>;
@@ -937,6 +952,7 @@ export interface MobileWorkspaceContextValue {
   canUseTasks: (serverId: string) => boolean;
   canUseAssistance: (serverId: string) => boolean;
   canUseFollowUps: (serverId: string) => boolean;
+  canUseFollowUpControls: (serverId: string) => boolean;
   canUseAttentionQueue: (serverId: string) => boolean;
   canRunQueuedMessageAsTask: (serverId: string) => boolean;
   canEditThreads: (serverId: string) => boolean;
@@ -988,6 +1004,7 @@ export interface MobileWorkspaceContextValue {
   followUpStatus: (serverId: string, preferences: FollowUpPreferences | null) => Promise<boolean>;
   followUpServer: (serverId: string, change: FollowUpInclusion | null) => Promise<FollowUpServerStatus>;
   proactiveAssistance: (serverId: string, change?: AssistanceChange) => Promise<AssistanceSnapshot>;
+  followUpControls: (serverId: string, change?: FollowUpControlsChange) => Promise<FollowUpControls>;
   followUps: (serverId: string, change?: FollowUpChange) => Promise<FollowUpSnapshot>;
   loadArchivedRoutineTask: (
     agentId: string,
@@ -1067,6 +1084,7 @@ export interface MobileWorkspaceContextValue {
     wanted?: () => boolean,
   ) => Promise<RemoteFileUpload | null>;
   prioritizeAttachmentDownload: (serverId: string, attachmentId: string) => void;
+  cancelAttachmentDownload: (serverId: string, attachmentId: string) => void;
   whenServerBack: (serverId: string, stop: Error) => Promise<void>;
   downloadMessageFile: (serverId: string, file: MessageFileTarget) => Promise<RemoteFileUpload>;
   findWorkspacePath: (serverId: string, agentId: string, path: string) => Promise<string | null>;
@@ -1117,6 +1135,7 @@ export type MobileWorkspaceCapabilityCheck =
   | "canUseTasks"
   | "canUseAssistance"
   | "canUseFollowUps"
+  | "canUseFollowUpControls"
   | "canUseAttentionQueue"
   | "canRunQueuedMessageAsTask"
   | "canEditThreads"
@@ -1151,9 +1170,11 @@ export type MobileWorkspaceCapabilityCheck =
   | "canOrganizeLibrary"
   | "canUseDashboard"
   | "canRefreshDashboardCard"
+  | "canUseDashboardPages"
   | "canUseCustomWidgets"
   | "canLoadRoutineCalendar"
   | "canControlComputer"
+  | "agentDeleteRemovesProviderHistory"
   | "canSetAgentNotificationLevel"
   | "canSetNotificationRules"
   | "canSetOnlyMyAgents";
@@ -1174,6 +1195,7 @@ type ServerCheckKey =
   | "servesServerSignalHome"
   | "canReadMachineMetrics"
   | "canManageAgentMemoryLimit"
+  | "canManageAgentSkillLimit"
   | "canManageMediaApprovalCredits"
   | "canManageGoogleAppsUsage"
   | "canChooseCreditAsks"

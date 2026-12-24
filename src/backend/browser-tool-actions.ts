@@ -12,6 +12,7 @@ export interface BrowserDynamicToolHooks {
   onUploadOperationStarted?: (completion: Fiber.Fiber<void, BrowserOperationError>) => void;
   onUserControl?: (tabId: string) => Effect.Effect<DynamicToolResult>;
   cardVault?: BrowserCardVault | undefined;
+  readsOnlyText?: boolean;
 }
 
 export interface BrowserCardFill {
@@ -47,6 +48,7 @@ interface BrowserInputAction {
     engine: BrowserCdpEngine,
     deadline: number,
     markDispatched: () => void,
+    keepPageLoading: () => void,
   ): Effect.Effect<void, BrowserOperationError>;
 }
 
@@ -121,8 +123,8 @@ export function browserInputAction(call: BrowserInputCall, hooks: BrowserDynamic
       return {
         name: "select-option",
         target: args.target,
-        run: (engine, deadline, markDispatched) =>
-          engine.selectOption(args.target, args.values, deadline, markDispatched),
+        run: (engine, deadline, markDispatched, keepPageLoading) =>
+          engine.selectOption(args.target, args.values, deadline, markDispatched, keepPageLoading),
       };
     }
     case "set_checked": {

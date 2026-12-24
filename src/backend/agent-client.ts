@@ -43,7 +43,21 @@ export interface CommandWaitResult {
 
 export type CommandWaitTarget = { readonly newCommands: number } | { readonly sessionIds: readonly string[] };
 
-export type ThreadMcpTools = readonly string[] | "pending" | "unreadable";
+export type ThreadMcpTools = readonly string[] | "loaded" | "pending" | "unreadable";
+
+export interface UnsentPrompt {
+  readonly handoff: string | undefined;
+  readonly sent: Effect.Effect<void> | null;
+}
+
+export interface ProviderTurn {
+  id: string;
+  startedAtMs: number | null;
+}
+
+export interface QuietBackgroundRelease {
+  tellAgent?: boolean;
+}
 
 export interface AgentClient {
   readonly provider: AgentProvider;
@@ -52,13 +66,16 @@ export interface AgentClient {
   readonly compactsOnDemand?: boolean;
   promptCacheTtlMs?(externalThreadId: string): number | null;
   contextWindow?(externalThreadId: string): number | null;
+  autoCompactTokenLimit?(externalThreadId: string): number | null | undefined;
   servesLocalModel?(externalThreadId: string): boolean;
+  readsOnlyText?(externalThreadId: string): Effect.Effect<boolean>;
   readonly compactsItself?: (externalThreadId: string) => boolean;
   readonly provisionalAnswers?: boolean;
   readonly turnContext?: boolean;
   readonly userInputNote?: boolean;
   readonly modelAddressVariable?: string;
   readonly running: boolean;
+  readonly withoutModelsReason?: string | null;
   readonly readHistory?: ReadProviderHistory;
   readonly deferredMcpTools?: (externalThreadId: string) => boolean;
   readonly mcpToolsFixedAtStart?: (externalThreadId: string) => boolean;
@@ -68,12 +85,16 @@ export interface AgentClient {
   readonly quietAnswerMarker?: (externalThreadId: string) => boolean;
   readonly openCodeExecute?: (model: string) => boolean;
   readonly sessionMcpServerName?: (config: McpServerConfig, cwd: string) => string;
+  readonly holdsRetiredMcpServers?: () => boolean;
   readonly imageInput?: (externalThreadId: string) => boolean;
   readonly structuredOutput?: boolean;
+  readonly mcpToolCallLimitMs?: (externalThreadId: string) => number | undefined;
   readonly canReleaseProcess?: () => boolean;
+  readonly handOverCutAnswers?: () => void;
   readonly runsBackgroundWork?: () => boolean;
   readonly backgroundWorkThreads?: () => readonly string[];
   runsTurn?(externalThreadId: string, turnId: string): boolean;
+  unsentPrompt?(externalThreadId: string): UnsentPrompt | null;
   runsTypedCommand?(externalThreadId: string, text: string): Effect.Effect<boolean>;
   blockedThreads?(): ReadonlySet<string>;
   readonly replaceForNextTurn?: (threadIds: readonly string[]) => Effect.Effect<boolean>;
@@ -91,6 +112,7 @@ export interface AgentClient {
   stop(): Effect.Effect<void, ProviderClientOperationError>;
   markTurnsStoppedForShutdown?(): void;
   releaseThread?(externalThreadId: string, resumes?: boolean): Effect.Effect<void, ProviderClientOperationError>;
+  refreshAppTools?(externalThreadId: string): Effect.Effect<void>;
   callRelayedMcpTool?(
     externalThreadId: string,
     config: McpServerConfig,
@@ -108,9 +130,11 @@ export interface AgentClient {
   wakesAfterBackgroundWork?(externalThreadId: string): Effect.Effect<boolean, ProviderClientOperationError>;
   waitsOnBackgroundSubagent?(externalThreadId: string): Effect.Effect<boolean, ProviderClientOperationError>;
   wakeAfterLostWork?(externalThreadId: string): Effect.Effect<void, ProviderClientOperationError>;
+  archiveEndsWork?(externalThreadId: string): Effect.Effect<boolean, ProviderClientOperationError>;
   archiveThread?(externalThreadId: string): Effect.Effect<void, ProviderClientOperationError>;
   deleteThread?(externalThreadId: string): Effect.Effect<void, ProviderClientOperationError>;
-  newestTurnId?(externalThreadId: string): Effect.Effect<string | null, ProviderClientOperationError>;
+  deleteSessionHistory?(externalThreadId: string): Effect.Effect<boolean, ProviderClientOperationError>;
+  newestTurn?(externalThreadId: string): Effect.Effect<ProviderTurn | null, ProviderClientOperationError>;
   nameThread?(externalThreadId: string, name: string): Effect.Effect<void, ProviderClientOperationError>;
   threadProjectId?(externalThreadId: string): Effect.Effect<string | null, ProviderClientOperationError>;
   carriedSessionId?(externalThreadId: string): Effect.Effect<string | null, ProviderClientOperationError>;
@@ -118,7 +142,7 @@ export interface AgentClient {
   reloadMcpServers?(): Effect.Effect<void>;
   threadMcpTools?(externalThreadId: string, serverKey: string): Effect.Effect<ThreadMcpTools>;
   releaseFolderProcesses?(folder: string): Effect.Effect<boolean | null>;
-  releaseQuietBackgroundThreads?(): Effect.Effect<void, ProviderClientOperationError>;
+  releaseQuietBackgroundThreads?(options?: QuietBackgroundRelease): Effect.Effect<void, ProviderClientOperationError>;
   stopBackgroundWork?(externalThreadId: string): Effect.Effect<void, ProviderClientOperationError>;
   readSessionSettings?(
     externalThreadId: string,
@@ -201,6 +225,8 @@ export class ProviderStoppedError extends Error {
     this.name = "ProviderStoppedError";
   }
 }
+
+export class ProviderSignInUnreachableError extends ProviderStoppedError {}
 
 export class ProviderExitedBeforeStartError extends ProviderStoppedError {
   constructor(

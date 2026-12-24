@@ -18,6 +18,9 @@ export const messages = {
     "{provider} отклонил сообщение, поэтому OpenBot завершил его процесс. Отправьте сообщение ещё раз.",
   "error.provider.acpServerLost": "{provider} потерял соединение. Отправьте сообщение ещё раз.",
   "error.provider.acpServerLostEnded": "{provider} потерял соединение, поэтому OpenBot завершил его процесс.",
+  "error.provider.acpModelLimited":
+    "{provider} сейчас не может запустить эту модель. Повторите попытку чуть позже или выберите другую модель.",
+  "error.provider.acpStopUnfinished": "{provider} не завершил остановленный ход, поэтому OpenBot завершил его процесс.",
   "error.provider.acpSettingsTimedOut": "{provider} не ответил вовремя. Повторите попытку чуть позже.",
   "error.provider.acpPlanUsedUp":
     "{provider} сообщает, что лимит вашего тарифа исчерпан. Выберите другую модель или перейдите на более высокий тариф {provider}.",
@@ -27,10 +30,16 @@ export const messages = {
     "{provider} выполнил это сообщение без инструментов OpenBot, поэтому агент не смог связаться с коллегами, воспользоваться браузером или прикрепить файлы. Повторите попытку.",
   "error.provider.acpToolsMissingInChat":
     "{provider} не загрузил инструменты OpenBot в этом чате, поэтому здесь агент не может связаться с коллегами, воспользоваться браузером или прикрепить файлы. Начните новый чат, чтобы загрузить их снова.",
+  "error.provider.acpRefusesOpenBotTools":
+    "{provider} не принимает инструменты OpenBot, поэтому этот агент работает без них. Он не может связаться с коллегами, воспользоваться браузером, прикрепить файлы или использовать ваши MCP-серверы.",
   "error.provider.acpOwnMcpServerFailed":
     "{provider} не удалось запустить MCP-сервер {name}, поэтому ответ остановлен. Этот сервер находится в ваших собственных настройках {provider}, а не в OpenBot. Удалите или исправьте его там, затем начните новый чат.",
   "error.provider.endpointsReadOnly":
     "Сохранённые эндпоинты записаны более новой версией OpenBot, или файл не читается. Обновите OpenBot, чтобы их изменить.",
+  "error.provider.endpointsNewer":
+    "Сохранённые эндпоинты записаны более новой версией OpenBot. Обновите OpenBot, чтобы их изменить.",
+  "error.provider.endpointsUnreadable":
+    "OpenBot не может прочитать сохранённые эндпоинты, поэтому изменение не сохранено. В разделе «Настройки сервера → Провайдеры → Собственный провайдер» начните новый список. Затем повторите попытку.",
   "error.provider.endpointNoSecureStorage":
     "На этом компьютере нет защищённого хранилища, поэтому ключ API и заголовок сохранить нельзя. Удалите их или используйте эндпоинт без учётных данных.",
   "error.provider.endpointDuplicate":
@@ -145,6 +154,7 @@ export const messages = {
   "error.provider.headerNameTooLong": "Имя заголовка чрезмерно длинное.",
   "error.provider.headerNameDuplicate": "У двух заголовков одинаковые имена.",
   "error.provider.headerValueInvalid": "Значение заголовка не задано или чрезмерно длинное.",
+  "error.provider.headerValueCharacter": "Значение заголовка содержит символ, который HTTP не допускает.",
   "error.provider.headerValueMissing": "Введите значение заголовка {name}.",
   "error.provider.apiKeyTooLong": "Ключ API слишком длинный.",
   "error.provider.localOnly": "Провайдеров можно менять только на компьютере, на котором работают агенты.",
@@ -172,6 +182,8 @@ export const messages = {
   "error.provider.claudeManagedNotStarted":
     "Claude загружен, но запустить его не удалось. Загрузите его заново в OpenBot.",
   "error.provider.claudeMissing": "Claude не скачан. Скачайте его в OpenBot, чтобы продолжить.",
+  "error.provider.claudeCannotReadOpenBotFiles":
+    "Этот Claude Code не может открыть файлы, которые передаёт ему OpenBot. Так бывает, когда он работает в WSL. Если в разделе «Провайдеры» у Claude есть «Использовать от OpenBot», выберите это. Если нет, удалите этот Claude Code из PATH на компьютере с OpenBot и перезапустите OpenBot.",
   "error.provider.grokOutdated": "Grok CLI {version} устарел. OpenBot требует версию 1.0.5 или новее.",
   "error.provider.grokNotStarted": "Grok CLI найден, но его не удалось запустить.",
   "error.provider.grokNotStartedHint":
@@ -224,12 +236,15 @@ export const messages = {
     "Claude не удалось сохранить вход на Mac. Перезапустите Mac, на котором работает OpenBot, и снова подключите Claude.",
   "error.provider.cliBusyRetry": "{provider} CLI выполняет ход. Дождитесь его завершения и повторите попытку.",
   "error.provider.cliSigningIn": "CLI {provider} выполняет вход. Завершите или отмените вход, затем обновите.",
-  "error.provider.cliBusyUpdate": "{provider} CLI выполняет ход. Дождитесь его завершения, затем обновите.",
   "error.provider.cliSelectFailed": "OpenBot не удалось выбрать установленный управляемый CLI.",
   "error.provider.noAuthenticatedAccount": "{provider} не вернул аутентифицированную учётную запись.",
   "error.provider.codexModelProvider":
     "Codex на этом компьютере использует другого поставщика моделей, и этот поставщик не использует вход в ChatGPT или ключ API OpenAI. Агенты ChatGPT уже могут использовать этого поставщика. Чтобы использовать аккаунт ChatGPT, снова выберите OpenAI как поставщика моделей Codex.",
   "error.provider.signInExpired": "Срок входа в {provider} истёк. Войдите снова, чтобы продолжить.",
+  "error.provider.claudeFolderUnavailable":
+    "Claude не может продлить вход, потому что его папка {path} недоступна. Подключите диск с этой папкой или переименуйте ссылку, чтобы Claude мог создать новую папку. Затем попробуйте ещё раз.",
+  "error.provider.claudeFolderReadOnly":
+    "Claude не может продлить вход, потому что не может записывать в свою папку {path}. Дайте своей учётной записи право записи в эту папку, затем отправьте сообщение ещё раз.",
   "error.provider.cliActivateFailed": "OpenBot не удалось активировать управляемый CLI.",
   "error.provider.noMainlandChinaSignIn": "У {provider} нет входа для материкового Китая.",
   "error.provider.cliNewVersionNotStarted": "Новая версия не запустилась.",
@@ -264,6 +279,8 @@ export const messages = {
     "Эндпоинт «{provider}» по адресу {host} не принял подключение или закрыл его. Убедитесь, что его сервер работает и что брандмауэр или прокси его не блокирует. Затем повторите попытку.\n{detail}",
   "error.provider.customEndpointCertificate":
     "Компьютер, на котором работает OpenBot, не доверяет сертификату безопасности эндпоинта «{provider}» по адресу {host}. В разделе «Настройки сервера → Провайдеры» укажите адрес с доверенным сертификатом или добавьте сертификат на этот компьютер. Затем повторите попытку.\n{detail}",
+  "error.provider.customEndpointRequestNotFound":
+    "Эндпоинт «{provider}» на {host} не нашёл эту модель или адрес запроса. В разделе «Настройки сервера → Провайдеры» проверьте базовый URL и ID модели «{provider}». Или выберите другую модель. Затем повторите попытку.\n{detail}",
   "error.provider.customEndpointUnreachable":
     "OpenBot не удалось подключиться к эндпоинту «{provider}» по адресу {host}. Проверьте его базовый URL в разделе «Настройки сервера → Провайдеры» и сетевое подключение компьютера, на котором работает OpenBot. Затем повторите попытку.\n{detail}",
   "error.provider.opencodeKeyExpired":
@@ -303,18 +320,26 @@ export const messages = {
     "У провайдера модели произошёл сбой на его стороне. Причина не в вашем подключении. Повторите попытку позже или выберите другую модель.\n{detail}",
   "error.provider.opencodeModelUnavailable":
     "Эта модель вам недоступна. Выберите другую модель для этого агента.\n{detail}",
+  "error.provider.opencodeRequestNotFound":
+    "Провайдер модели не нашёл эту модель или адрес запроса. Выберите другую модель и отправьте сообщение снова.\n{detail}",
   "error.provider.opencodeIncompleteReply":
     "Ответ модели оборвался или был некорректным. Отправьте сообщение ещё раз или выберите другую модель.\n{detail}",
   "error.provider.opencodeOutputLimit":
     "Ответ модели три раза превысил её лимит вывода, поэтому ход остановлен. Выберите меньшее усилие или другую модель и отправьте сообщение снова.",
   "error.provider.opencodeOutputLimitEndpoint":
     "Ответ модели три раза превысил её лимит вывода, поэтому ход остановлен. В Настройках откройте Свой провайдер, нажмите Изменить у этой конечной точки и задайте для модели больший Макс. вывод. Или выберите меньшее усилие или другую модель.",
+  "error.provider.opencodeOutputLimitEndpointNoLowerEffort":
+    "Ответ модели три раза превысил её лимит вывода, поэтому ход остановлен. В Настройках откройте Свой провайдер, нажмите Изменить у этой конечной точки и задайте для модели больший Макс. вывод. Или выберите другую модель.",
+  "error.provider.opencodeOutputLimitNoLowerEffort":
+    "Ответ модели три раза превысил её лимит вывода, поэтому ход остановлен. Выберите другую модель и отправьте сообщение снова.",
   "error.provider.opencodeContextFull":
     "Этот чат заполнил контекстное окно модели, поэтому модели не хватило места для ответа. Сожмите контекст или начните новый чат, а затем отправьте сообщение снова.",
   "error.provider.opencodeReasoningOverlap":
     "OpenCode не смог прочитать рассуждения этой модели при этом уровне усилий. Выберите меньший уровень усилий или другую модель, затем отправьте сообщение снова.",
   "error.provider.opencodeModelNotServed":
     "Провайдер модели сейчас не предоставляет эту модель вашему аккаунту. Выберите другую модель и отправьте сообщение ещё раз.",
+  "error.provider.opencodeToolFormatRefused":
+    "Эта модель не может прочитать формат входных данных инструмента из одного из ваших приложений, поэтому этот агент не ответил. Выберите другую модель или отключайте по одному приложению в разделе «Маркетплейс», «Приложения» и отправьте сообщение снова. Инструмент также может быть с MCP-сервера из ваших собственных настроек OpenCode.",
   "error.provider.opencodeSafetyBlocked":
     "Провайдер модели заблокировал это сообщение из-за своих правил безопасности. Отправьте запрос снова другими словами. Если он заблокирует и следующие сообщения, начните новый чат или выберите другую модель.",
   "error.provider.opencodeNetwork":
@@ -341,8 +366,12 @@ export const messages = {
     "OpenCode не смог открыть свою базу данных, потому что её изменила более новая версия OpenCode. Обновите OpenCode до версии 2 или новее и повторите попытку.",
   "error.provider.grokDefaultModelNotAllowed":
     "Grok не запустился, потому что параметр allowed_models в его настройках не включает его модель по умолчанию. Добавьте модель по умолчанию в allowed_models или удалите allowed_models, затем повторите попытку.",
+  "error.provider.hermesContextTooSmall":
+    "Hermes не запустился: контекстное окно его модели по умолчанию меньше нужных 64 000 токенов. В Ollama, LM Studio или на другом локальном сервере загрузите модель с большей длиной контекста. Или выберите в Hermes другую модель по умолчанию. Затем повторите попытку.",
   "error.provider.opencodeNoAnswer":
     "Модель OpenCode завершила ход без ответа. Повторите попытку или выберите другую модель.",
+  "error.provider.opencodeSubagentNoAnswer":
+    "Субагент завершил работу без ответа. Попросите агента запустить его снова.",
   "error.provider.opencodeReasoningWithoutAnswer":
     "Модель OpenCode завершила ход после рассуждения, без ответа. Повторите попытку или выберите другую модель.",
   "error.provider.opencodeToolCallsAsText":
@@ -355,9 +384,13 @@ export const messages = {
     "{provider} выполнил несколько шагов, а затем завершил ход без ответа. Прежде чем снова отправить тот же запрос, спросите агента, что он сделал.",
   "error.provider.stepsWithoutAnswer":
     "{provider} выполнил несколько шагов, но не ответил. Прежде чем пробовать снова, спросите агента, что он сделал.",
+  "error.provider.routineNoReport":
+    "{provider} выполнил несколько шагов, но не отправил отчёт. Прежде чем запускать рутину снова, откройте этот запуск и посмотрите, что сделал агент.",
   "error.provider.acpRefusedNoReason": "{provider} остановился без ответа. Отправьте сообщение ещё раз.",
   "error.provider.channelNoAnswer":
     "{provider} завершил ход без ответа. В канале нажмите «Продолжить», чтобы снова запустить задачу, или «Переназначить», чтобы передать её другому участнику.",
+  "error.provider.channelStepsWithoutAnswer":
+    "{provider} выполнил несколько шагов, но не ответил. Кнопка «Далее» может повторить эти шаги.",
   "error.provider.acpProcessStopped": "{provider} остановился, не успев ответить. Отправьте сообщение ещё раз.",
   "error.provider.acpProcessStoppedWithOutput":
     "{provider} остановился, не успев ответить. Отправьте сообщение ещё раз. Он написал: {detail}",
@@ -365,6 +398,8 @@ export const messages = {
     "{provider} остановился, когда на этом сервере было мало памяти. Пусть одновременно работает меньше агентов, затем отправьте сообщение ещё раз.",
   "error.provider.lowMemoryStoppedHosted":
     "{provider} остановился, когда на этом сервере было мало памяти. Пусть одновременно работает меньше агентов, затем отправьте сообщение ещё раз. Более крупный тариф даёт серверу больше памяти.",
+  "error.provider.lowMemoryStoppedComputer":
+    "{provider} остановился, когда на этом компьютере было мало памяти. Пусть одновременно работает меньше агентов, затем отправьте сообщение ещё раз.",
   "error.provider.chatgptPageFailed": "OpenBot не удалось открыть страницу подключения ChatGPT.",
   "error.provider.noneReady": "Нет готового провайдера агентов.",
   "error.provider.claudeTurnActive": "Дождитесь завершения активного хода Claude, прежде чем обновлять его контекст.",
@@ -436,6 +471,10 @@ export const messages = {
     "Cursor не прислал список моделей. Выберите «Подключить», чтобы снова войти в Cursor. Если это сообщение не исчезает, проверьте, что ваш тариф Cursor включает модели.",
   "error.provider.geminiNoModels":
     "Gemini не прислал список моделей. Выберите «Подключить», чтобы снова войти через Google. Если это сообщение не исчезает, проверьте, что ваш аккаунт Google может использовать Gemini.",
+  "error.provider.geminiModelsVerifyAccount":
+    "Google нужно подтвердить этот аккаунт Google, прежде чем Gemini сможет его использовать. Войдите в приложение Google Antigravity с этим аккаунтом и завершите шаги подтверждения. Затем выберите «Подключить».",
+  "error.provider.geminiModelsAccountRefused":
+    "Google не разрешает этому аккаунту Google использовать Gemini. Повторный вход с этим аккаунтом не поможет. Выберите «Подключить» и войдите с другим аккаунтом Google.",
   "error.provider.clineArchivePath": "Архив Cline содержит неожиданный путь.",
   "error.provider.clinePackageMismatch": "Пакет Cline не совпадает с записью в каталоге сред выполнения.",
   "error.provider.clineChecksum": "Контрольная сумма среды выполнения Cline не совпала.",
@@ -463,6 +502,8 @@ export const messages = {
   "error.provider.mistralSignIn": "Войдите через Mistral или задайте MISTRAL_API_KEY, чтобы использовать Mistral.",
   "error.provider.hermesMissing": "Hermes Agent не установлен. Установите его и повторите попытку.",
   "error.provider.hermesNotStarted": "Не удалось запустить Hermes Agent. Выполните `hermes --version` в терминале.",
+  "error.provider.hermesOutdated":
+    "Hermes Agent {version} не может подключиться к OpenBot в Windows. Выполните `hermes update` в терминале, чтобы обновить его до версии 0.23.6 или новее, затем перезапустите OpenBot.",
   "error.provider.hermesVersionUnreadable": "Не удаётся прочитать версию Hermes Agent.",
   "error.provider.hermesSignIn":
     "Войдите через Nous Portal или выполните `hermes setup` в терминале, чтобы использовать Hermes.",
@@ -487,10 +528,16 @@ export const messages = {
   "error.provider.usageLimitReached": "Учётная запись достигла лимита использования.",
   "error.provider.claudeContextFull":
     "Этот чат стал слишком длинным для Claude. OpenBot начал новую сессию Claude Code с историей чата. Повторите попытку.",
+  "error.provider.claudeCompactionStopped":
+    "Claude снова и снова сжимал этот чат, но он оставался слишком полным. Следующее сообщение начнёт здесь новый сеанс Claude. Агент может забыть детали, поэтому повторите важное. Если это повторится и модель позволяет, увеличьте «Сжимать чаты при» в разделе Настройки сервера → Провайдеры.",
   "error.provider.codexContextFull":
     "Этот чат стал слишком длинным для {provider}. OpenBot начал новый сеанс {provider} с недавней историей чата. Отправьте сообщение ещё раз. Если это сообщение появится снова, откройте настройки агента и начните новый чат.",
   "error.provider.codexContextRestarted":
     "Этот чат стал слишком длинным для {provider}. OpenBot начал новый сеанс {provider} с недавней историей чата и отправил ваше сообщение ещё раз.",
+  "error.provider.codexCompactionRefused":
+    "{provider} отказался сжать этот чат. OpenBot начал новый сеанс {provider} с недавней историей чата. Агент может забыть более старые подробности. Отправьте сообщение ещё раз. Если это сообщение появится снова, начните новый чат.",
+  "error.provider.codexCompactionRestarted":
+    "{provider} отказался сжать этот чат. OpenBot начал новый сеанс {provider} с недавней историей чата и отправил ваше сообщение ещё раз. Агент может забыть более старые подробности.",
   "error.provider.claudeApiKeyNoCredit":
     "На API-ключе Anthropic нет кредитов API. Тариф Claude не оплачивает запросы с API-ключом. Пополните кредиты в Anthropic Console или войдите в Claude в настройках и выберите аккаунт Claude в меню моделей агента.",
   "error.provider.claudeAccountNoCredit":
@@ -507,6 +554,8 @@ export const messages = {
     "Сервис Claude заблокировал этот запрос. Обычно это короткий сбой на стороне Claude, а не проблема с вашим аккаунтом. Отправьте сообщение снова через несколько минут.",
   "error.provider.foreignReasoning":
     "{provider} не принял прежние рассуждения в этом чате, потому что их получила другая учётная запись или другой ключ API. OpenBot начал новый сеанс {provider} с историей чата. Повторите попытку.",
+  "error.provider.pinnedReasoning":
+    "{provider} не смог отправить этот чат ни одному провайдеру моделей, который разрешён в настройках {provider}, потому что прежние рассуждения в этом чате может прочитать только провайдер, который их создал. Отправьте сообщение ещё раз, чтобы начать новый сеанс {provider} с историей чата.",
   "error.provider.blankHistoryText":
     "Модель не приняла этот чат, потому что в его сохранённой истории есть пустое сообщение. OpenBot начал новую сессию {provider} с историей чата. Повторите попытку.",
   "error.provider.duplicateToolResult":
@@ -561,12 +610,16 @@ export const messages = {
     "Этот чат стал слишком большим, чтобы отправить его модели. Часто причина — изображения в чате. OpenBot начал новый сеанс {provider} с историей чата. Попробуйте снова.",
   "error.provider.opencodeSessionRejected":
     "OpenCode отклонил запрос и не указал причину. Это может произойти в длинном чате или после смены модели. OpenBot начал новый сеанс OpenCode с историей чата. Повторите попытку. Если ошибка не исчезнет, выберите другую модель или меньший уровень усилий.",
+  "error.provider.opencodeRequestRefused":
+    "Поставщик модели отклонил этот чат. OpenBot начал новый сеанс OpenCode с историей чата. Если эта ошибка появится снова, отправьте сообщение в новой ветке или выберите другую модель.\n{detail}",
   "error.provider.opencodeInputRefused":
     "Модель отклонила содержимое этого чата и не указала причину. Причиной может быть файл в чате, например PDF или изображение. OpenBot начал новый сеанс OpenCode с историей чата. Отправьте сообщение ещё раз без файла или выберите другую модель.",
+  "error.provider.opencodeImageRequestCancelled":
+    "Поставщик модели остановил запрос с вашим изображением и не указал причину. OpenBot продолжает этот чат без изображения. Отправьте сообщение ещё раз без изображения или выберите модель, которая умеет читать изображения.",
   "error.provider.opencodeCompactionFailed":
     "Модель не смогла сжать этот длинный чат, чтобы освободить место в окне контекста. OpenBot начал новый сеанс OpenCode с историей чата. Повторите попытку. Если ошибка не исчезнет, выберите более сильную модель.",
   "error.provider.museMcpStartupFault":
-    "Muse не удалось запустить сервер MCP, и он заблокировал MCP в этом сеансе. OpenBot начал новый сеанс Muse с историей чата. Повторите попытку. Если ошибка повторяется, отключите Управление компьютером или неисправный сервер MCP для этого агента.",
+    "Muse Code не удалось запустить сервер MCP, и он заблокировал MCP в этом сеансе. OpenBot начал новый сеанс Muse Code с историей чата. Повторите попытку. Если ошибка повторяется, отключите Управление компьютером или неисправный сервер MCP для этого агента.",
   "error.provider.claudeSessionMissing":
     "Claude Code не нашёл сохранённую сессию этого чата. OpenBot начал новую сессию Claude Code с историей чата. Повторите попытку.",
   "error.provider.claudeMcpHistoryRefused":
@@ -615,6 +668,8 @@ export const messages = {
     "Google нужно подтвердить этот аккаунт Google, прежде чем Gemini сможет его использовать. На первой вкладке Antigravity в браузере нажмите «Verify» и завершите шаги Google. Затем попробуйте снова.",
   "error.provider.geminiSignInAccountRefused":
     "Google не разрешает этому аккаунту Google использовать Gemini. Первая вкладка Antigravity в браузере показывает причину. Устраните проблему на этой странице или используйте другой аккаунт Google. Затем попробуйте снова.",
+  "error.provider.geminiSignInCheckUnreachable":
+    "Gemini не смог связаться с Google, чтобы проверить вход. Проверьте подключение к сети компьютера, на котором работает OpenBot, и его VPN или прокси, если они используются. Затем попробуйте снова.",
   "error.provider.geminiSignInGoogleUnreachable":
     "Google принял вход, но после этого Gemini не смог связаться с Google. Проверьте подключение к сети компьютера, на котором работает OpenBot, и его прокси, если он используется. Затем попробуйте снова.",
   "error.provider.geminiSignInSetupFailed":
@@ -629,6 +684,10 @@ export const messages = {
     "Сервис модели отклонил запрос. Выберите другую модель или проверьте свой доступ к этой модели в сервисе.",
   "error.provider.modelServiceRefusedReason":
     "Сервис модели отклонил запрос: {reason}. Выберите другую модель или проверьте свой доступ к этой модели в сервисе.",
+  "error.provider.openrouterGuardrailBlocked":
+    "Защита OpenRouter от внедрения промптов заблокировала этот запрос. Ваш ключ работает. На openrouter.ai установите Prompt injection detection в Flag или Off. Этот чат или ветка хранит заблокированный текст. Если изменить параметр нельзя, продолжите в новом чате или ветке.",
+  "error.provider.openrouterGuardrailBlockedPatterns":
+    "Защита OpenRouter от внедрения промптов заблокировала этот запрос. Ваш ключ работает. На openrouter.ai установите Prompt injection detection в Flag или Off. Этот чат или ветка хранит заблокированный текст. Если изменить параметр нельзя, продолжите в новом чате или ветке.\nШаблоны: {patterns}",
   "error.provider.messageTooLarge": "OpenBot остановил {provider}: он отправил сообщение больше {limit} МБ.",
   "error.provider.customAgentIdInvalid":
     "ID агента может состоять только из строчных букв, цифр или `-` и не может совпадать с ID встроенного провайдера.",
@@ -684,6 +743,12 @@ export const messages = {
   "error.provider.accountAlreadyAdded": "Этот аккаунт {provider} уже подключён.",
   "error.provider.accountAlreadyAddedFromBrowser":
     "Google выполнил вход в аккаунт {provider}, который уже подключён. Google использует аккаунт, в который вы вошли в браузере. Чтобы добавить другой аккаунт, выберите «Добавить аккаунт по коду», а затем аккаунт на странице Google.",
+  "error.provider.accountNeedsSignIn":
+    "Этот аккаунт {provider} уже есть в списке ({account}), но в него нужно войти заново. Выберите для него «Войти снова» в Настройки сервера → Провайдеры.",
+  "error.provider.accountNeedsSignInFromBrowser":
+    "Google выполнил вход в аккаунт {provider}, который уже есть в списке ({account}), но в него нужно войти заново. Выберите для него «Войти снова». Чтобы добавить другой аккаунт, выберите «Добавить аккаунт по коду», а затем аккаунт на странице Google.",
+  "error.provider.claudeAccountAlreadyAdded":
+    "Этот аккаунт Claude уже подключён. Чтобы добавить другой аккаунт Claude, выйдите из аккаунта на сайте Claude в браузере, а затем добавьте аккаунт снова.",
   "error.provider.accountDefault": "Первый аккаунт {provider} нельзя удалить.",
   "error.provider.accountUsesKey":
     "Этот аккаунт {provider} использует сохранённый API-ключ и не имеет входа. Измените ключ в Настройки сервера → Провайдеры.",
@@ -698,6 +763,18 @@ export const messages = {
   "error.provider.accountsReadOnly":
     "Не удаётся прочитать сохранённые аккаунты провайдеров. Обновите OpenBot, прежде чем их менять.",
   "error.provider.accountSignedOut": "Выполнен выход из аккаунта {provider}. Войдите снова.",
+  "error.provider.poolSignedOut": "Выполнен выход из аккаунта 1 {provider}. {reason}",
+  "error.provider.poolSignedOutNamed": "Выполнен выход из аккаунта {provider} «{account}». {reason}",
+  "error.provider.poolLeftOut":
+    "Все остальные аккаунты исключены из пула. Войдите снова или верните аккаунт в пул: Параметры сервера > Провайдеры.",
+  "error.provider.poolLimited":
+    "Все остальные аккаунты достигли лимита использования. Войдите снова (Параметры сервера > Провайдеры) или отправьте сообщение ещё раз после сброса лимита.",
+  "error.provider.poolLimitedUntil":
+    "Все остальные аккаунты достигли лимита использования. Войдите снова (Параметры сервера > Провайдеры) или отправьте сообщение ещё раз после этого времени: {time}.",
+  "error.provider.poolLeftOutOrLimited":
+    "Остальные аккаунты исключены из пула или достигли лимита использования. Войдите снова или верните аккаунт в пул: Параметры сервера > Провайдеры.",
+  "error.provider.poolNoneReady":
+    "В пуле нет другого готового аккаунта. Войдите снова или проверьте аккаунты: Параметры сервера > Провайдеры.",
   "error.provider.sessionSettingUnavailable": "Этот параметр недоступен в текущей сессии провайдера.",
   "error.provider.sessionSettingInvalid": "Это значение недоступно для параметра.",
   "error.provider.sessionSettingsBusy": "Дождитесь окончания текущего хода, прежде чем менять параметр сессии.",
@@ -731,47 +808,49 @@ export const messages = {
   "error.provider.piThreadStopped":
     "Pi неожиданно остановился, не завершив этот ход. Отправьте сообщение, чтобы продолжить.",
   "error.provider.piModelInvalid": "Выберите модель Pi с указанием её провайдера.",
+  "error.provider.piNetwork":
+    "OpenBot не смог подключиться к провайдеру моделей. Проверьте сетевое подключение компьютера, где работает OpenBot, и повторите попытку.\n{detail}",
   "error.provider.piToolInvalid": "Инструмент вернул некорректный результат.",
   "error.provider.piSignIn": "Выполните /login в Pi на компьютере-хосте. Закройте Pi, когда вход завершится.",
-  "error.provider.museBusy": "Сессия Muse занята.",
-  "error.provider.museStopped": "Клиент Muse не запущен.",
-  "error.provider.museUnexpectedProvider": "Muse вернул неожиданного провайдера модели.",
-  "error.provider.museNoActiveTurn": "У Muse нет активного хода, который можно направить.",
-  "error.provider.museInvalidProtocol": "Muse вернул некорректный ответ протокола.",
-  "error.provider.museNotStarted": "Muse не запустился.",
-  "error.provider.museNativeWindows": "В Windows для Muse нужен нативный исполняемый файл.",
-  "error.provider.museStartTimeout": "Истекло время инициализации Muse.",
-  "error.provider.museStartStopped": "Muse остановился во время инициализации.",
-  "error.provider.museProtocolVersion": "Неподдерживаемая версия протокола Muse.",
-  "error.provider.museHistoryRequired": "Muse должен сохранять историю сессии.",
-  "error.provider.museRequestUnsupported": "Неподдерживаемый запрос сервера Muse.",
+  "error.provider.museBusy": "Сессия Muse Code занята.",
+  "error.provider.museStopped": "Клиент Muse Code не запущен.",
+  "error.provider.museUnexpectedProvider": "Muse Code вернул неожиданного провайдера модели.",
+  "error.provider.museNoActiveTurn": "У Muse Code нет активного хода, который можно направить.",
+  "error.provider.museInvalidProtocol": "Muse Code вернул некорректный ответ протокола.",
+  "error.provider.museNotStarted": "Muse Code не запустился.",
+  "error.provider.museNativeWindows": "В Windows для Muse Code нужен нативный исполняемый файл.",
+  "error.provider.museStartTimeout": "Истекло время инициализации Muse Code.",
+  "error.provider.museStartStopped": "Muse Code остановился во время инициализации.",
+  "error.provider.museProtocolVersion": "Неподдерживаемая версия протокола Muse Code.",
+  "error.provider.museHistoryRequired": "Muse Code должен сохранять историю сессии.",
+  "error.provider.museRequestUnsupported": "Неподдерживаемый запрос сервера Muse Code.",
   "error.provider.museConnectionFailed":
-    "Не удалось подключиться к Muse. Возобновите диалог, чтобы восстановить его сохранённую историю.",
-  "error.provider.museChatStopped": "Muse остановился во время этого ответа. Отправьте сообщение ещё раз.",
-  "error.provider.museUnknownSession": "Неизвестная сессия Muse.",
+    "Не удалось подключиться к Muse Code. Возобновите диалог, чтобы восстановить его сохранённую историю.",
+  "error.provider.museChatStopped": "Muse Code остановился во время этого ответа. Отправьте сообщение ещё раз.",
+  "error.provider.museUnknownSession": "Неизвестная сессия Muse Code.",
   "error.provider.museInvalidToolResult": "Некорректный результат инструмента OpenBot.",
-  "error.provider.museMcpRequired": "Muse должен поддерживать серверы MCP для сессии.",
-  "error.provider.museSessionMismatch": "Muse вернул другую сессию.",
-  "error.provider.museCompactRejected": "Muse не принял сжатие контекста.",
-  "error.provider.museTurnMismatch": "Muse вернул другой ход.",
-  "error.provider.museHistoryMismatch": "История Muse смешала разные сессии.",
-  "error.provider.museRecoveryFailed": "Muse не удалось восстановить пропущенные события.",
-  "error.provider.museHistoryStalled": "Курсор истории Muse не продвинулся.",
-  "error.provider.museApprovalUnavailable": "Muse не предложил такой ответ на подтверждение.",
-  "error.provider.museHistoryOwner": "История Muse принадлежит другой сессии.",
-  "error.provider.museHistoryMissing": "Muse не вернул историю сессии.",
-  "error.provider.museEmptyInput": "Muse нужен текст или изображение.",
-  "error.provider.museMethodUnsupported": "Muse не поддерживает {method}.",
-  "error.provider.museTurnFailed": "Ход Muse не удался.",
+  "error.provider.museMcpRequired": "Muse Code должен поддерживать серверы MCP для сессии.",
+  "error.provider.museSessionMismatch": "Muse Code вернул другую сессию.",
+  "error.provider.museCompactRejected": "Muse Code не принял сжатие контекста.",
+  "error.provider.museTurnMismatch": "Muse Code вернул другой ход.",
+  "error.provider.museHistoryMismatch": "История Muse Code смешала разные сессии.",
+  "error.provider.museRecoveryFailed": "Muse Code не удалось восстановить пропущенные события.",
+  "error.provider.museHistoryStalled": "Курсор истории Muse Code не продвинулся.",
+  "error.provider.museApprovalUnavailable": "Muse Code не предложил такой ответ на подтверждение.",
+  "error.provider.museHistoryOwner": "История Muse Code принадлежит другой сессии.",
+  "error.provider.museHistoryMissing": "Muse Code не вернул историю сессии.",
+  "error.provider.museEmptyInput": "Muse Code нужен текст или изображение.",
+  "error.provider.museMethodUnsupported": "Muse Code не поддерживает {method}.",
+  "error.provider.museTurnFailed": "Ход Muse Code не удался.",
   "error.provider.museModelUnavailable":
-    "Muse не может использовать эту модель. Возможно, Muse недоступен в стране, где работает этот агент, или у этой учётной записи нет доступа к модели. Выберите другую модель и повторите попытку.\n{detail}",
+    "Muse Code не может использовать эту модель. Возможно, Muse Code недоступен в стране, где работает этот агент, или у этой учётной записи нет доступа к модели. Выберите другую модель и повторите попытку.\n{detail}",
   "error.provider.museSavedKeyFailed":
-    "Muse не удалось выполнить этот запрос. Muse использует сохранённый ключ Meta API, а не ваш вход. Замените ключ или удалите его в настройках, чтобы использовать вход.\n{detail}",
+    "Muse Code не удалось выполнить этот запрос. Muse Code использует сохранённый ключ Meta API, а не ваш вход. Замените ключ или удалите его в настройках, чтобы использовать вход.\n{detail}",
   "error.provider.museProfileUnsupported":
-    "Muse не может создать профиль без доступа к внешним инструментам. Создайте профиль с другим провайдером, затем выберите Muse для агента.",
+    "Muse Code не может создать профиль без доступа к внешним инструментам. Создайте профиль с другим провайдером, затем выберите Muse Code для агента.",
   "error.provider.museAuthUnverified":
-    "Аутентификация Muse не подтверждена. Подключитесь на компьютере-хосте или задайте ключ API Meta.",
-  "error.provider.museSignIn": "Чтобы продолжить, войдите в Muse на компьютере-хосте.",
+    "Аутентификация Muse Code не подтверждена. Подключитесь на компьютере-хосте или задайте ключ API Meta.",
+  "error.provider.museSignIn": "Чтобы продолжить, войдите в Muse Code на компьютере-хосте.",
   "error.provider.inceptionSignIn": "Чтобы продолжить, добавьте ключ API Inception.",
   "error.provider.deepseekSignIn": "Добавьте ключ API DeepSeek, чтобы продолжить.",
   "error.provider.openrouterKeyLimit":

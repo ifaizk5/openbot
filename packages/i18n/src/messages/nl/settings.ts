@@ -160,6 +160,8 @@ export const messages = {
   "settings.externalLinks.useCommand": "Gebruik",
   "settings.externalLinks.fallback.title": "Kan {name} niet openen",
   "settings.externalLinks.fallback.description": "De link is in de standaardbrowser geopend.",
+  "settings.linkSource.title": "Sites laten weten dat je van OpenBot komt",
+  "settings.linkSource.description": "Voegt utm_source=openbot toe aan weblinks die je vanuit een chat opent.",
   "settings.sendShortcut.title": "Sneltoets voor verzenden",
   "settings.sendShortcut.description": "Kies de toetsen die een bericht verzenden op dit apparaat en in deze browser.",
   "settings.chatOrder.description":
@@ -206,6 +208,11 @@ export const messages = {
   "settings.agentModels.changeOnModel": "Agents op {model} wijzigen",
   "settings.agentModels.change": { one: "{count} agent wijzigen", other: "{count} agents wijzigen" },
   "settings.agentModels.newModel": "Nieuw model",
+  "settings.agentModels.keepEffort": "Huidig behouden",
+  "settings.agentModels.effortReplaced": {
+    one: "{count} agent krijgt {effort}, omdat {model} het huidige denkniveau niet heeft.",
+    other: "{count} agents krijgen {effort}, omdat {model} hun huidige denkniveau niet heeft.",
+  },
   "settings.agentModels.alreadyUse": {
     one: "{count} agent gebruikt het al.",
     other: "{count} agents gebruiken het al.",
@@ -397,10 +404,13 @@ export const messages = {
   "settings.notch.xwayland.title": "Herstart nodig",
   "settings.notch.xwayland.description":
     "Onder Wayland moet OpenBot XWayland gebruiken om het Dynamic Island boven andere apps te tonen. Tot dan is het eiland niet te zien.",
+  "settings.notch.xwayland.unsupportedTitle": "Niet zichtbaar op deze desktop",
   "settings.notch.xwayland.unsupported": "Op deze Wayland-desktop kan het Dynamic Island niet boven andere apps staan.",
   "settings.notch.xwayland.restart": "Herstarten",
   "settings.notch.idle.title": "Toon inactief eiland",
   "settings.notch.idle.description": "Toon het OpenBot-logo en een begroeting wanneer er geen status actief is.",
+  "settings.notch.idle.descriptionNotch":
+    "Toon het OpenBot-logo en een begroeting wanneer er geen status actief is. Op een scherm met een notch beweeg je de aanwijzer naar de notch om ze te zien.",
   "settings.notch.displays.title": "Toon op extra schermen",
   "settings.notch.displays.description": "Toon het Dynamic Island op aangesloten externe schermen.",
   "settings.notch.haptics.title": "Haptische feedback",
@@ -905,7 +915,7 @@ export const messages = {
   "settings.voice.language.automatic": "Automatisch",
   "settings.voice.pause.title": "Pauze voor verzenden",
   "settings.voice.pause.description":
-    "In een spraakgesprek verstuurt OpenBot je woorden als je zo lang niet spreekt. Kies een langere pauze als je langzaam spreekt of stopt om na te denken. Codex live spraak vindt het einde zelf.",
+    "In een spraakgesprek verstuurt OpenBot je woorden als je zo lang niet spreekt. Kies een langere pauze als je langzaam spreekt of stopt om na te denken. Codex en Gemini live spraak vinden het einde zelf.",
   "settings.voice.pause.seconds": "{seconds} s",
   "settings.voice.pause.custom": "Aangepast",
   "settings.voice.pause.range": "Voer een waarde van {min} tot {max} seconden in.",
@@ -960,6 +970,14 @@ export const messages = {
   "settings.voice.talkKey.reset": "Opnieuw instellen",
   "settings.tab.keyboard.title": "Toetsenbord",
   "settings.tab.keyboard.description": "Wijzig de sneltoetsen op dit apparaat.",
+  "settings.tab.readAloud.title": "Voorlezen",
+  "settings.tab.readAloud.description": "Luister naar tekst die je selecteert in een app op deze computer.",
+  "settings.readAloud.voice.title": "Voorleesstem",
+  "settings.readAloud.cloudNotice":
+    "OpenBot stuurt de tekst waarnaar je luistert naar {provider}. Herkende wachtwoorden en API-sleutels worden eerst verwijderd.",
+  "settings.readAloud.checkKey": "Controleer de API-sleutel van {provider} in Instellingen > Voorlezen.",
+  "settings.readAloud.keepLoaded.title": "Model geladen houden",
+  "settings.readAloud.keepLoaded.description": "Het voorlezen begint sneller, maar OpenBot gebruikt meer geheugen.",
   "settings.shortcuts.section": "Sneltoetsen",
   "settings.shortcuts.fixed.section": "Vaste sneltoetsen",
   "settings.shortcuts.command.readSelection": "Geselecteerde tekst voorlezen",
@@ -1003,6 +1021,10 @@ export const messages = {
   "settings.voice.live.accountAutomatic": "Automatisch",
   "settings.voice.live.accountDescription":
     "Het ChatGPT-account dat live spraak gebruikt. Kies een account waarvan het abonnement spraak bevat.",
+  "settings.voice.live.model": "Model",
+  "settings.voice.live.modelAutomatic": "Automatisch",
+  "settings.voice.live.modelDescription":
+    "Geldt voor je volgende spraakgesprek. Automatisch behoudt het standaardmodel. Een server met een oudere OpenBot-versie gebruikt ook het standaardmodel.",
   "settings.voice.recognition.title": "Spraakherkenning",
   "settings.voice.recognition.changeLabel": "Spraakherkenningsmodel wijzigen",
   "settings.voice.replyVoice.title": "Antwoordstem",
@@ -1174,6 +1196,12 @@ export const messages = {
     "{server} heeft al agents met deze namen: {names}. De kopie voegt voor elk een tweede agent toe. Elke kopie is een aparte agent met eigen chats, bestanden en herinneringen.",
   "settings.transfer.copy.duplicatesConfirm": "Dubbele kopiëren",
   "settings.transfer.copy.copying": "Kopiëren…",
+  "settings.transfer.copy.preparing": "Agents voorbereiden op {server}…",
+  "settings.transfer.copy.downloading": "Agents ontvangen van {server}…",
+  "settings.transfer.copy.uploading": "Agents verzenden naar {server}…",
+  "settings.transfer.copy.installing": "Agents toevoegen aan {server}…",
+  "settings.transfer.copy.stalled":
+    "Al 30 seconden komen er geen gegevens. OpenBot probeert het opnieuw. Als de server niet antwoordt, stopt de kopie met een fout.",
   "settings.transfer.copy.done": {
     one: "{count} agent gekopieerd naar {server}.",
     other: "{count} agents gekopieerd naar {server}.",

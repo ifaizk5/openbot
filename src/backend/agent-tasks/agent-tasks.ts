@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { agentProviderDescriptor } from "@openbot/contracts/agent-providers";
 import { expandAttachmentReferences } from "@openbot/contracts/attachment-references";
+import { withChatPageLinks } from "@openbot/contracts/chat-page-links";
 import { chatBackdropPage, chatVisualReply } from "@openbot/contracts/chat-visual";
 import { sortConversationMessages } from "@openbot/contracts/conversation-order";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
@@ -49,6 +50,7 @@ import {
 } from "../agent-threads/agent-thread-store";
 import {
   type MailboxStore,
+  type ReportBriefs,
   SHOWN_TASK_REPORT_KEY_PREFIX,
   SKIPPABLE_TASK_REPORT_KEY_PREFIX,
   type TaskWork,
@@ -69,6 +71,8 @@ export const START_TASK_TOOL = "start_task";
 export const MESSAGE_TASK_TOOL = "message_task";
 
 export const CLOSE_TASK_TOOL = "close_task";
+
+export const ARCHIVE_THREADS_TOOL = "archive_threads";
 
 const TASK_TOOLS: ReadonlySet<string> = new Set([START_TASK_TOOL, MESSAGE_TASK_TOOL, CLOSE_TASK_TOOL]);
 
@@ -114,6 +118,10 @@ export const closeTaskToolSchema = z.strictObject({
   taskId: taskIdSchema,
 });
 
+export const archiveThreadsToolSchema = z.strictObject({
+  taskIds: z.array(taskIdSchema).min(1).max(INPUT_LIMITS.agentTasks),
+});
+
 export interface ShownTaskReport {
   agentId: string;
   threadId: string;
@@ -140,6 +148,8 @@ export interface AgentTasksHooks {
   archived(agentId: string, tasks: readonly AgentThreadRecord[]): Effect.Effect<void>;
   turnAnswer(agentId: string, threadId: string, turnId: string): string | null;
   closeTask(agentId: string, taskId: string): Effect.Effect<void, unknown>;
+  closed?: (task: AgentThreadRecord) => void;
+  reopened?: (task: AgentThreadRecord) => void;
   fork(work: Effect.Effect<void>): void;
 }
 
@@ -195,6 +205,8 @@ export class AgentTasks implements TaskLanes {
   readonly #archiveWhenIdle = new Map<string, string>();
   readonly #pendingRoutineArchives = new Map<string, { agentId: string; threadId: string; background: boolean }>();
   readonly #briefTurns = new Map<string, TaskBrief>();
+  readonly #reportBriefTurns = new Map<string, string>();
+  readonly #userStoppedTurns = new Map<string, string>();
   readonly #notedReports = new Set<string>();
   readonly #directReports = new Set<string>();
   readonly #branches = Semaphore.makeUnsafe(1);
@@ -420,7 +432,8 @@ export class AgentTasks implements TaskLanes {
 
   isSideThread(agentId: string, taskId: string): boolean {
     const task = this.#store.task(taskId);
-    return task?.agentId === agentId && task.origin === "user" && task.routineId === null;
+    if (task?.agentId !== agentId) return false;
+    return isStartedTask(task) || (task.origin === "user" && task.routineId === null);
   }
 
   waitThread(agentId: string, taskId: string): AgentThreadRecord | null {
@@ -598,8 +611,22 @@ export class AgentTasks implements TaskLanes {
       : this.#store.openTaskIds(agentId, "routine").length >= INPUT_LIMITS.agentRoutines;
   }
 
-  archiveIdleThreads(agentIds: readonly string[], now: number = Date.now()): void {
-    const lastActivityBefore = now - IDLE_THREAD_ARCHIVE_MS;
+  countIdleThreads(agentIds: readonly string[], before: string): number {
+    const lastActivityBefore = Date.parse(before);
+    return agentIds.reduce(
+      (count, agentId) =>
+        count +
+        this.#idleOrdinaryThreads(agentId).filter((task) => Date.parse(task.updatedAt) < lastActivityBefore).length,
+      0,
+    );
+  }
+
+  archiveIdleThreads(
+    agentIds: readonly string[],
+    now: number = Date.now(),
+    idleMs: number = IDLE_THREAD_ARCHIVE_MS,
+  ): void {
+    const lastActivityBefore = now - idleMs;
     for (const agentId of agentIds)
       this.#archiveIdle(
         agentId,
@@ -618,16 +645,32 @@ export class AgentTasks implements TaskLanes {
     return this.#store
       .openTaskIds(agentId, "ordinary")
       .flatMap((taskId) => this.#store.task(taskId) ?? [])
-      .filter(
-        (task) =>
-          !this.#hooks.sideSessionActive?.(task.taskId) &&
-          this.#finished(task) &&
-          !this.#hooks.backgroundWork(task.agentId, task.threadId) &&
-          !this.#mailbox.taskAwaitsTeammate(task.agentId, task.taskId) &&
-          this.#mailbox.openRequestsHeldByTask(task.agentId, task.taskId).length === 0 &&
-          !this.#hooks.waitsForUser(task.agentId, task.threadId),
-      )
+      .filter((task) => this.#idle(task))
       .sort((left, right) => left.updatedAt.localeCompare(right.updatedAt));
+  }
+
+  #idle(task: AgentThreadRecord): boolean {
+    return (
+      !this.#hooks.sideSessionActive?.(task.taskId) &&
+      this.#finished(task) &&
+      !this.#hooks.backgroundWork(task.agentId, task.threadId) &&
+      !this.#mailbox.taskAwaitsTeammate(task.agentId, task.taskId) &&
+      this.#mailbox.openRequestsHeldByTask(task.agentId, task.taskId).length === 0 &&
+      !this.#hooks.waitsForUser(task.agentId, task.threadId)
+    );
+  }
+
+  idleThreads(agentId: string, taskIds: readonly string[]): AgentThreadRecord[] {
+    return [...new Set(taskIds)]
+      .flatMap((taskId) => this.#store.task(taskId) ?? [])
+      .filter((task) => task.agentId === agentId && task.closedAt === null && this.#idle(task))
+      .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+  }
+
+  archiveIdle(agentId: string, taskIds: readonly string[]): AgentThreadRecord[] {
+    const idle = this.idleThreads(agentId, taskIds);
+    this.#archiveIdle(agentId, idle);
+    return idle;
   }
 
   #archiveIdle(agentId: string, tasks: readonly AgentThreadRecord[]): void {
@@ -730,6 +773,7 @@ export class AgentTasks implements TaskLanes {
     this.#progress.delete(task.taskId);
     this.#stoppedTurns.delete(task.taskId);
     this.#userStops.delete(task.taskId);
+    this.#hooks.closed?.(task);
   }
 
   restore(task: AgentThreadRecord): void {
@@ -740,6 +784,7 @@ export class AgentTasks implements TaskLanes {
   reopen(task: AgentThreadRecord): void {
     if (task.closedAt !== null) this.#requireRoom(task.agentId, task.routineId);
     this.#store.reopen(task.taskId);
+    this.#hooks.reopened?.(task);
     this.#conversation.registerTaskThread(task.agentId, task.threadId);
     this.changed(task.agentId);
   }
@@ -766,6 +811,10 @@ export class AgentTasks implements TaskLanes {
 
   stoppedTurn(taskId: string): string | null {
     return this.#stoppedTurns.get(taskId) ?? null;
+  }
+
+  userStoppedTurn(taskId: string): string | null {
+    return this.#userStops.get(taskId) ?? null;
   }
 
   executionThreads(): Array<{ id: string; threadId: string }> {
@@ -810,6 +859,11 @@ export class AgentTasks implements TaskLanes {
 
   isBranchThread(threadId: string): boolean {
     return Boolean(this.#store.taskForThread(threadId)?.branch);
+  }
+
+  isArchivedThread(threadId: string): boolean {
+    const task = this.#store.taskForThread(threadId);
+    return Boolean(task && task.closedAt !== null && this.#finished(task));
   }
 
   isRoutineThreadId(threadId: string): boolean {
@@ -860,6 +914,10 @@ export class AgentTasks implements TaskLanes {
     if (caller.inExecutionThread) return openBotToolFailure(sourceText("error.backend.taskOwnChatOnly"));
     return yield* this.#starts.withPermit(this.#start(params, caller, parsed.data));
   });
+
+  reportsToMainChat(agentId: string, taskId: string): boolean {
+    return this.#startedBy(agentId, taskId) !== null;
+  }
 
   #startedBy(agentId: string, taskId: string): AgentThreadRecord | null {
     const task = this.#store.task(taskId);
@@ -912,9 +970,10 @@ export class AgentTasks implements TaskLanes {
     if (queued === false) return openBotToolFailure(sourceText("error.backend.taskMessageFailed"));
     this.#briefedIn(task.taskId, { turnId: params.turnId, laneTaskId: caller.laneTaskId });
     this.changed(caller.agentId);
+    const waitsForThread = publicHold(this.#hooks.hold(caller.agentId, task.taskId)) === "task-limit";
     if (queued) this.#hooks.messagedTask(caller.agentId, task.threadId, queued);
     this.#hooks.queued(caller.agentId);
-    return messagedTaskResult(task, running);
+    return messagedTaskResult(task, running, waitsForThread);
   });
 
   readonly #close = Effect.fn("AgentTasks.close")(function* (
@@ -1250,6 +1309,7 @@ export class AgentTasks implements TaskLanes {
     direct: boolean,
   ): Effect.fn.Return<void> {
     const task = this.#store.task(ended.taskId) ?? ended;
+    const briefTurn = this.#briefTurnOfReport(task);
     const resultsShown =
       event.status === "completed" &&
       (yield* this.#showTaskResults(task, event.turnId).pipe(
@@ -1265,14 +1325,17 @@ export class AgentTasks implements TaskLanes {
     const mainThreadId = this.#hooks.agent(task.agentId)?.threadId ?? null;
     const answerShown = direct && mainThreadId !== null;
     if (answerShown) {
-      const createdAt = this.#showReport(task, mainThreadId, event.turnId, shownId, answer);
+      const shownAnswer = withChatPageLinks(answer, (pageId) =>
+        visualReplyMessageId(mainThreadId, task.threadId, pageId),
+      );
+      const createdAt = this.#showReport(task, mainThreadId, event.turnId, shownId, shownAnswer);
       if (createdAt !== null)
         yield* this.#hooks.reportShown({
           agentId: task.agentId,
           threadId: mainThreadId,
           turnId: event.turnId,
           messageId: shownId,
-          text: answer,
+          text: shownAnswer,
           createdAt,
         });
     }
@@ -1290,7 +1353,12 @@ export class AgentTasks implements TaskLanes {
         idempotencyKey: this.#reportKey(task, event, answerShown, resultsShown),
       })
       .pipe(
-        Effect.tap((receipt) => Effect.sync(() => this.#rememberReportResults(task, receipt.messageId, resultsShown))),
+        Effect.tap((receipt) =>
+          Effect.sync(() => {
+            this.#rememberReportResults(task, receipt.messageId, resultsShown);
+            if (briefTurn !== null) this.#rememberReportBriefTurn(receipt.messageId, briefTurn);
+          }),
+        ),
         Effect.as(true),
         Effect.catch((failure) =>
           Effect.sync(() => {
@@ -1363,6 +1431,42 @@ export class AgentTasks implements TaskLanes {
     this.#briefTurns.set(taskId, brief);
     const oldest = this.#briefTurns.keys().next().value;
     if (this.#briefTurns.size > BRIEF_TURNS_KEPT && oldest !== undefined) this.#briefTurns.delete(oldest);
+  }
+
+  #briefTurnOfReport(task: AgentThreadRecord): string | null {
+    const brief = this.#briefTurns.get(task.taskId);
+    return !brief || brief.laneTaskId !== null || this.#mailbox.taskAwaitsAgent(task.agentId, task.taskId)
+      ? null
+      : brief.turnId;
+  }
+
+  reportBriefs(agentId: string): ReportBriefs {
+    return {
+      turnOfReport: (messageId) => this.#reportBriefTurns.get(messageId) ?? null,
+      stoppedTurns: [...this.#userStoppedTurns].flatMap(([turnId, owner]) => (owner === agentId ? [turnId] : [])),
+    };
+  }
+
+  unfinished(task: AgentThreadRecord): boolean {
+    return !this.#finished(task);
+  }
+
+  stoppedByUser(task: AgentThreadRecord): void {
+    const brief = this.#briefTurns.get(task.taskId);
+    if (brief?.laneTaskId === null) this.turnStoppedByUser(task.agentId, brief.turnId);
+  }
+
+  turnStoppedByUser(agentId: string, turnId: string): void {
+    this.#userStoppedTurns.delete(turnId);
+    this.#userStoppedTurns.set(turnId, agentId);
+    const oldest = this.#userStoppedTurns.keys().next().value;
+    if (this.#userStoppedTurns.size > BRIEF_TURNS_KEPT && oldest !== undefined) this.#userStoppedTurns.delete(oldest);
+  }
+
+  #rememberReportBriefTurn(reportMessageId: string, turnId: string): void {
+    this.#reportBriefTurns.set(reportMessageId, turnId);
+    const oldest = this.#reportBriefTurns.keys().next().value;
+    if (this.#reportBriefTurns.size > BRIEF_TURNS_KEPT && oldest !== undefined) this.#reportBriefTurns.delete(oldest);
   }
 
   #briefedWithOtherTasks(taskId: string): boolean {
@@ -1552,8 +1656,8 @@ export class AgentTasks implements TaskLanes {
     }));
     const sideProgress = task.closedAt === null ? this.#hooks.sideProgress?.(task.taskId) : undefined;
     const running = activeTurnId !== null || taskWork?.active === true || !!sideProgress;
-    const state =
-      task.closedAt !== null ? "closed" : running ? "running" : queuedMessages.length > 0 ? "queued" : "idle";
+    const queued = queuedMessages.length > 0 || taskWork?.queuedTakeoverAnswer === true;
+    const state = task.closedAt !== null ? "closed" : running ? "running" : queued ? "queued" : "idle";
     const hold = state === "queued" ? publicHold(this.#hooks.hold(task.agentId, task.taskId)) : null;
     return {
       id: task.taskId,
@@ -1675,11 +1779,15 @@ function startedTaskResult(
   });
 }
 
-function messagedTaskResult(task: AgentThreadRecord, running: boolean): OpenBotToolResponse {
+function messagedTaskResult(task: AgentThreadRecord, running: boolean, waitsForThread = false): OpenBotToolResponse {
   return openBotToolResult({
     taskId: task.taskId,
     title: task.title,
-    state: running ? "queued after the current turn of the task" : "sent",
+    state: waitsForThread
+      ? "queued until a parallel thread is free"
+      : running
+        ? "queued after the current turn of the task"
+        : "sent",
     note: "The task answers in its own conversation, and OpenBot shows that answer to the user in your main chat and wakes you with a task report. Continue with other work or end your turn.",
   });
 }

@@ -511,7 +511,7 @@ export const BROWSER_TOOL_DEFINITIONS = [
   }),
   browserTool({
     name: "type",
-    description: `Type in a unique target via trusted CDP input. ${ACTION_RESULT} Omit target for keystrokes at focus. For a canvas grid, focus the cell first. Tab advances a column and newline commits a row. Check focus for the destination. Mode requires a target.`,
+    description: `Type in a unique target via trusted CDP input. ${ACTION_RESULT} Omit target to type at focus; check it first. Text fields keep newlines if text has no tab; submit or press sends. In grids, Tab moves a column, newline a row. Mode requires a target.`,
     shape: { tabId, ...typeFields, snapshot: actionSnapshot },
   }),
   fillFieldsTool,
@@ -587,13 +587,12 @@ export const BROWSER_TOOL_DEFINITIONS = [
   }),
   browserTool({
     name: "recording_start",
-    description:
-      "Start a sandboxed video-only WebM recording of a tab. It stops automatically after 5 minutes or 100 MB.",
+    description: "Start a silent WebM recording of a tab. It ends at 5 minutes, 100 MB, submit_secret or fill_card.",
     shape: { tabId },
   }),
   browserTool({
     name: "recording_stop",
-    description: "Stop a tab recording and return the saved Downloads path and artifact metadata.",
+    description: "Stop a tab recording, or get one that ended. Returns the Downloads path and metadata.",
     shape: { tabId },
   }),
   browserTool({

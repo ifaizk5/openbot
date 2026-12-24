@@ -83,6 +83,12 @@ export const messages = {
     'O modelo selecionado para o agente, "{model}", está indisponível: {provider} não o lista. Use um destes valores que {provider} lista para este modelo: {models}.',
   "error.agent.modelProviderMismatch": "O modelo escolhido não é desse provedor.",
   "error.agent.modelNotListed": "O modelo “{model}” não está disponível. Modelos disponíveis: {models}.",
+  "error.agent.modelEndpointLoading": "O modelo “{model}” ainda não está disponível. {reason} Depois, tente de novo.",
+  "error.agent.endpointLoading": "{runner} lê a última alteração deste endpoint quando a tarefa atual termina.",
+  "error.agent.endpointWaitsForAgents":
+    "{runner} ainda tem trabalho em segundo plano (um comando em segundo plano ou um subagente) nos chats de {agents}. {runner} lê a última alteração deste endpoint quando esse trabalho termina, até 30 minutos depois que ele fica em silêncio. Reiniciar o {runner} em {settings} lê a alteração agora e para esse trabalho.",
+  "error.agent.endpointWaitsForWork":
+    "{runner} ainda tem trabalho em segundo plano (um comando em segundo plano ou um subagente) nos seus chats. {runner} lê a última alteração deste endpoint quando esse trabalho termina, até 30 minutos depois que ele fica em silêncio. Reiniciar o {runner} em {settings} lê a alteração agora e para esse trabalho.",
   "error.agent.providerNotListed":
     "Nenhum modelo do {provider} está disponível agora. Chame list_models para ver os modelos disponíveis.",
   "error.agent.providerNotReady": "{provider} não pode funcionar agora: {reason} O usuário corrige isso em {settings}.",
@@ -103,6 +109,8 @@ export const messages = {
   "error.agent.waitForTasksBeforeProviderChange":
     "Há tarefas deste agente em execução. Aguarde que terminem ou pare-as antes de trocar de provedor.",
   "error.agent.waitBeforeClearContext": "Aguarde o turno ativo e a fila terminarem antes de começar um novo chat.",
+  "error.agent.stopBeforeClearContext":
+    "O agente está trabalhando ou há mensagens esperando na fila. Pare o agente e remova as mensagens em espera, ou espere ele terminar. Depois inicie um novo chat.",
   "error.agent.waitBeforeCompactContext": "Aguarde o turno ativo e a fila terminarem antes de compactar o contexto.",
   "error.agent.waitBeforeDeleteHistory": "Aguarde o turno ativo e a fila terminarem antes de excluir o histórico.",
   "error.agent.compactContextUnavailable": "Este agente não pode compactar o contexto agora.",
@@ -123,6 +131,8 @@ export const messages = {
   "error.agent.endpointRemoved": "O endpoint que este agente usava foi removido. Escolha outro modelo para ele.",
   "error.agent.turnStalled":
     "{provider} parou de responder, então o OpenBot encerrou este turno. Envie a mensagem novamente ou escolha outro modelo.",
+  "error.agent.endpointUnreachable":
+    "O computador que executa este agente não consegue se conectar a {provider}, então o OpenBot encerrou este turno. Verifique se {provider} está em execução e se este computador consegue alcançá-lo, ou escolha outro modelo.",
   "error.agent.stepStalled":
     'A etapa "{detail}" ficou muito tempo sem avançar, então o OpenBot encerrou este turno. Envie a mensagem novamente.',
   "error.agent.promptCancelled": "{provider} cancelou esta mensagem antes de ela começar. Envie a mensagem novamente.",
@@ -130,8 +140,14 @@ export const messages = {
     "{provider} repetiu muitas vezes uma etapa que falhou, então o OpenBot parou este turno. Envie a mensagem de novo ou escolha outro modelo.",
   "error.agent.repeatedStepStopped":
     "{provider} repetiu muitas vezes a mesma etapa, então o OpenBot parou este turno. Envie a mensagem de novo ou escolha outro modelo.",
+  "error.agent.repetitionStopped":
+    "{provider} escreveu o mesmo texto várias vezes seguidas, então o OpenBot parou este turno. Envie a mensagem de novo ou escolha outro modelo.",
   "error.agent.answerCutOff":
     "O agente parou antes de terminar a resposta, então a resposta não está completa. Envie a mensagem de novo.",
+  "error.agent.routineProviderStopped":
+    "Esta rotina parou porque {provider} parou de forma inesperada. O trabalho dela pode não estar completo. Peça ao agente para terminá-lo ou execute a rotina de novo.",
+  "error.agent.routineRestarted":
+    "Esta rotina parou porque o OpenBot reiniciou. O trabalho dela pode não estar completo. Peça ao agente para terminá-lo ou execute a rotina de novo.",
   "error.agent.compactionConnectionLost":
     "A conexão parou enquanto o agente compactava o contexto, então a tarefa parou. Verifique sua conexão com a internet e envie uma mensagem para continuar.",
   "error.agent.compactionConnectionLostAddress":
@@ -158,6 +174,10 @@ export const messages = {
   "error.agent.setupGuideProtected": "Você pode ocultar ou mover o agente do OpenBot. Não é possível excluí-lo.",
   "error.agent.deleteIncomplete":
     "Não foi possível remover completamente os dados do agente. Tente excluir o agente de novo.",
+  "error.agent.deleteDataDamaged":
+    "Os dados do OpenBot no computador em que este agente roda estão danificados, por isso não foi possível excluir o agente. Tentar de novo não vai adiantar. Alguns arquivos deste agente talvez já tenham sido removidos. Guarde uma cópia da pasta de dados do OpenBot desse computador.",
+  "error.agent.deleteRepairLater":
+    "Os dados do OpenBot no computador em que este agente roda estão danificados, e o OpenBot não conseguiu repará-los agora. O agente não foi excluído, mas alguns dos seus arquivos talvez já tenham sido removidos. Verifique se o computador tem espaço livre em disco e não está sobrecarregado, e exclua o agente novamente mais tarde.",
   "error.agent.deleteFolderInUse":
     "O trabalho de outro agente ainda usa a pasta deste agente. Exclua este agente de novo quando esse trabalho terminar ou depois de reiniciar o OpenBot.",
   "error.agent.deleteFolderLocked":
@@ -184,6 +204,14 @@ export const messages = {
   "error.agent.webSearchSignIn": "A pesquisa na web precisa de login no Codex com uma conta do ChatGPT.",
   "error.agent.webSearchBusy": "Há pesquisas e perguntas paralelas demais em andamento. Tente de novo em instantes.",
   "error.agent.webSearchFailed": "A pesquisa na web não terminou. Tente de novo.",
+  "error.agent.webSearchAccount":
+    "Esta conta do {provider} não pode usar a pesquisa na web. Verifique o plano dela ou entre no {provider} com outra conta.",
+  "error.agent.webSearchRefused":
+    "O {provider} recusou a pesquisa na web. Ele pode bloquear esta rede: alguns serviços bloqueiam VPNs, proxies ou alguns países. A conta também pode não ter permissão para pesquisar. Desative a VPN ou use outra rede e pesquise de novo. Se falhar outra vez, verifique a conta do {provider}.",
+  "error.agent.webSearchProviderBusy": "O {provider} está ocupado. Aguarde alguns minutos e pesquise de novo.",
+  "error.agent.webSearchOffline":
+    "O OpenBot não conseguiu se conectar ao {provider} para a pesquisa na web. Verifique a conexão com a internet e pesquise de novo.",
+  "error.agent.webSearchUnavailable": "O {provider} não conseguiu fazer a pesquisa na web.",
   "error.agent.busyMessageModeLocalOnly":
     "O que as mensagens fazem enquanto o agente trabalha só pode ser definido no computador que executa o agente.",
   "error.agent.backupModelsLocalOnly":
@@ -206,10 +234,16 @@ export const messages = {
     "Este servidor está com pouca memória. Sua mensagem espera na fila e começa quando houver memória livre. Um plano maior dá mais memória ao servidor.",
   "error.agent.lowMemoryServer":
     "Este servidor está com pouca memória. Sua mensagem aguarda na fila e começa quando houver memória livre.",
+  "error.agent.lowMemoryComputer":
+    "Este computador está com pouca memória. Sua mensagem aguarda na fila e começa quando houver memória livre. Feche os apps que você não usa para liberar memória.",
   "error.agent.workspaceOnlyToolMissing":
     "Somente o espaço de trabalho precisa de {tool}, que o OpenBot não encontrou. Instale-o ou escolha Acesso completo nas configurações do agente.",
   "error.agent.codexSandboxUnavailable":
     "O acesso Somente o espaço de trabalho precisa do sandbox do Codex, que o Codex não consegue iniciar neste computador, então os comandos do agente falham. Escolha Perguntar antes ou Acesso completo nas configurações do agente.",
+  "error.agent.codexSandboxFolderRefused":
+    "«Espaço de trabalho» não pode usar a pasta «{folder}»: o Windows não deixou o Codex protegê-la. O OpenBot a deixou de fora, então envie sua mensagem de novo. Para que o agente altere arquivos nela, escolha «Perguntar antes» ou «Acesso total» nas configurações do agente.",
+  "error.agent.codexSandboxFoldersFailed":
+    "«Espaço de trabalho» não conseguiu preparar as pastas deste agente, então os comandos dele falham. Nas configurações do agente, remova as pastas que não estão no disco deste computador ou escolha «Perguntar antes» ou «Acesso total».",
   "error.agent.codexSandboxLinkRefused":
     "«Espaço de trabalho» não pode usar uma pasta deste agente, porque o caminho passa por um link que um agente com «Espaço de trabalho» pode alterar. Remova esse link ou escolha «Perguntar antes» ou «Acesso completo» nas configurações do agente.",
   "error.agent.claudeSandboxUnavailable":
@@ -219,6 +253,8 @@ export const messages = {
   "error.agent.claudeSandboxBlocked":
     "O acesso Somente o espaço de trabalho precisa do sandbox do Claude, que o Claude não consegue iniciar neste computador, então os comandos do agente falham. Escolha Acesso completo ou outro provedor nas configurações do agente.",
   "error.agent.claudeModelRestricted": "Sua organização não permite {requested}, então o Claude usa {effective}.",
+  "error.agent.claudeSkillsBlocked":
+    "As definições do Claude da sua organização não permitem que este agente use as suas habilidades neste computador. O agente ainda pode conversar e usar as outras ferramentas.",
   "error.agent.screenCaptureOff":
     "A captura de tela está desativada para este agente. O usuário pode ativar o Uso do computador nas configurações do agente.",
   "error.agent.screenCaptureUnavailable": "A captura de tela não está disponível neste computador.",

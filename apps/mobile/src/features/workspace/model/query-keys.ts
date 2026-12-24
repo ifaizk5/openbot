@@ -172,6 +172,7 @@ export const queryKeys = {
   serverSignalHome: (scope: QueryScope, serverId: string) => ["server-signal-home", ...scope, serverId],
   localServers: (scope: QueryScope, serverId: string) => ["local-servers", ...scope, serverId],
   agentMemoryLimit: (scope: QueryScope, serverId: string) => ["agent-memory-limit", ...scope, serverId],
+  agentSkillLimit: (scope: QueryScope, serverId: string) => ["agent-skill-limit", ...scope, serverId],
   mediaApprovalCredits: (scope: QueryScope, serverId: string) => ["media-approval-credits", ...scope, serverId],
   googleAppsUsage: (scope: QueryScope, serverId: string) => ["google-apps-usage", ...scope, serverId],
   creditAsksMuted: (scope: QueryScope, serverId: string) => ["credit-asks-muted", ...scope, serverId],
@@ -195,6 +196,20 @@ export const queryKeys = {
   serverLibraryFolders: (scope: QueryScope, serverId: string) => ["server-library-folders", ...scope, serverId],
   skillLibrary: (scope: QueryScope, serverId: string) => ["skill-library", ...scope, serverId],
   serverDashboard: (scope: QueryScope, serverId: string) => ["server-dashboard", ...scope, serverId],
+  serverDashboardPages: (scope: QueryScope, serverId: string) => ["server-dashboard-pages", ...scope, serverId],
+  serverDashboardPageList: (scope: QueryScope, serverId: string) => [
+    "server-dashboard-pages",
+    ...scope,
+    serverId,
+    "list",
+  ],
+  serverDashboardPage: (scope: QueryScope, serverId: string, pageId: string) => [
+    "server-dashboard-pages",
+    ...scope,
+    serverId,
+    "page",
+    pageId,
+  ],
   customWidgets: (scope: QueryScope, serverId: string) => ["custom-widgets", ...scope, serverId],
   customWidgetPicture: (scope: QueryScope, serverId: string, widgetId: string, hash: string) => [
     "custom-widget-picture",
@@ -267,6 +282,11 @@ export const queryKeys = {
     serverId,
     edits ? "edit" : "list",
   ],
+  unreadableCustomProviders: (scope: QueryScope, serverId: string) => [
+    "unreadable-custom-providers",
+    ...scope,
+    serverId,
+  ],
   mcpServers: (scope: QueryScope, serverId: string) => ["mcp-servers", ...scope, serverId],
   mcpSignIns: (scope: QueryScope, serverId: string) => ["mcp-sign-ins", ...scope, serverId],
   mcpSignInApp: (scope: QueryScope, serverId: string, mcpServerId: string) => [
@@ -306,6 +326,7 @@ export const queryKeys = {
   ],
   serverTasks: (scope: QueryScope, serverId: string) => ["server-tasks", ...scope, serverId],
   assistance: (scope: QueryScope, serverId: string) => ["proactive-assistance", ...scope, serverId],
+  followUpControls: (scope: QueryScope, serverId: string) => ["follow-up-controls", ...scope, serverId],
   followUps: (scope: QueryScope, serverId: string) => ["follow-ups", ...scope, serverId],
   followUpServer: (scope: QueryScope, serverId: string) => ["follow-ups-server", ...scope, serverId],
   followUpsReady: (scope: QueryScope, serverId: string) => ["follow-ups-ready", ...scope, serverId],

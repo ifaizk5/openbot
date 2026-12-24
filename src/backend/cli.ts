@@ -30,6 +30,9 @@ const MINIMUM_CLAUDE_VERSION = [2, 1, 232] as const;
 const MINIMUM_GROK_VERSION = [1, 0, 5] as const;
 const MINIMUM_CLINE_VERSION = [3, 0, 68] as const;
 const MINIMUM_KIMI_VERSION = [1, 52, 0] as const;
+const HERMES_WINDOWS_HANG_SINCE = "0.22.6";
+const HERMES_WINDOWS_HANG_FIXED = "0.23.6";
+const WINDOWS_STORE_FOLDER = /[\\/]WindowsApps[\\/]/iu;
 const OLDEST_CURSOR_ACP_BUILD = "2026.09.28-64d2043";
 
 interface ResolvedCli {
@@ -136,9 +139,7 @@ export const resolveCodexCli: CliResolver<CodexCliInfo> = Effect.fn("Cli.resolve
       );
       if (Result.isSuccess(attempt)) {
         const cli = attempt.success;
-        if (cli.source === "managed" || cli.executable === configured || (yield* hasCodeModeHost(cli.executable))) {
-          return cli;
-        }
+        if (yield* isCompleteCodex(cli, configured)) return cli;
         incomplete ??= { ...cli, incomplete: true };
         continue;
       }
@@ -303,6 +304,13 @@ const hasCodeModeHost = Effect.fn("Cli.hasCodeModeHost")((executable: string) =>
     return true;
   }).pipe(Effect.orElseSucceed(() => true)),
 );
+
+export const isCompleteCodex = Effect.fn("Cli.isCompleteCodex")(function* (
+  cli: Pick<AgentCliInfo, "executable" | "source">,
+  configured = configuredCliPath("codex"),
+) {
+  return cli.source === "managed" || cli.executable === configured || (yield* hasCodeModeHost(cli.executable));
+});
 
 export const resolveClaudeCli: CliResolver<ClaudeCliInfo> = Effect.fn("Cli.resolveClaudeCli")(
   function* (input: CliResolveInput = {}): Effect.fn.Return<ClaudeCliInfo, ProviderClientOperationError> {
@@ -521,6 +529,7 @@ export const resolveHermesCli: CliResolver<HermesCliInfo, HermesCliResolveInput>
   function* (input: HermesCliResolveInput = {}): Effect.fn.Return<HermesCliInfo, ProviderClientOperationError> {
     const candidates = yield* cliCandidates("hermes", input.systemCandidates, null, input.launchProcess);
     let found = false;
+    let hangingVersion: string | null = null;
     for (const candidate of candidates) {
       if (!(yield* isExecutable(candidate.executable))) continue;
       found = true;
@@ -539,10 +548,17 @@ export const resolveHermesCli: CliResolver<HermesCliInfo, HermesCliResolveInput>
         Result.isSuccess(quick) || isCliTimeout(quick.failure.cause)
           ? quick
           : yield* Effect.result(read(["--version"]));
-      if (Result.isSuccess(attempt)) return attempt.success;
+      if (Result.isSuccess(attempt)) {
+        if (!hermesHangsOnWindows(attempt.success)) return attempt.success;
+        hangingVersion ??= attempt.success.version;
+        continue;
+      }
       const error = attempt.failure.cause;
 
       if (isCliTimeout(error)) throw error;
+    }
+    if (hangingVersion !== null) {
+      throw new CodexCliError(sourceText("error.provider.hermesOutdated", { version: hangingVersion }), "outdated");
     }
     throw new CodexCliError(
       found ? sourceText("error.provider.hermesNotStarted") : sourceText("error.provider.hermesMissing"),
@@ -551,6 +567,15 @@ export const resolveHermesCli: CliResolver<HermesCliInfo, HermesCliResolveInput>
   },
   Effect.catchDefect((cause) => Effect.fail(providerFailure(cause))),
 );
+
+function hermesHangsOnWindows({ executable, version }: HermesCliInfo): boolean {
+  return (
+    process.platform === "win32" &&
+    !WINDOWS_STORE_FOLDER.test(executable) &&
+    !olderVersion(version, HERMES_WINDOWS_HANG_SINCE) &&
+    olderVersion(version, HERMES_WINDOWS_HANG_FIXED)
+  );
+}
 
 function parseHermesVersion(output: string): string {
   const version = output.match(/^(?:Hermes Agent v)?(\d+\.\d+\.\d+)\b/mu)?.[1];
@@ -814,6 +839,10 @@ export function codexCompactsInBackground(version: string): boolean {
   return isMinimumVersion(version, [0, 174, 0]);
 }
 
+export function codexTakesMcpMixedOutput(version: string): boolean {
+  return isMinimumVersion(version, [0, 180, 0]);
+}
+
 export function antigravityTakesStateFolders(version: string): boolean {
   return isMinimumVersion(version, [1, 5, 3]);
 }
@@ -922,7 +951,7 @@ function parsePiVersion(output: string): string {
 function parseMuseVersion(output: string): string {
   const match = output.match(/\b\d+\.\d+\.\d+-R\d+(?:\.\d+)?\b/u) ?? output.match(/\b\d+\.\d+\.\d+\b/u);
   if (!match)
-    throw new CodexCliError(sourceText("error.provider.nativeVersionUnreadable", { provider: "Muse" }), "invalid");
+    throw new CodexCliError(sourceText("error.provider.nativeVersionUnreadable", { provider: "Muse Code" }), "invalid");
   return match[0];
 }
 
@@ -991,6 +1020,7 @@ export interface InstalledFirstChoice<Cli> {
     readonly version: string;
     readonly incomplete?: boolean;
   } | null;
+  readonly unusedCopyVersion?: string;
 }
 
 const OPTIONAL_INSTALLED_CLI_WAIT_MS = 20_000;
@@ -1071,7 +1101,11 @@ export function chooseInstalledFirst<Cli extends AgentCliInfo, E>(
     const asNew = installed.version === resolved.version || olderVersion(resolved.version, installed.version);
     if (preferInstalled && (installedChosen || (asNew && !installed.incomplete))) {
       const copyOffered = installed.incomplete || olderVersion(installed.version, resolved.version);
-      return { cli: installed, passedOver: copyOffered ? { source: "managed", version: resolved.version } : null };
+      return {
+        cli: installed,
+        passedOver: copyOffered ? { source: "managed", version: resolved.version } : null,
+        unusedCopyVersion: resolved.version,
+      };
     }
     return {
       cli: resolved,
@@ -1708,6 +1742,7 @@ export function windowsLauncherScriptTarget(script: string, args: readonly strin
 }
 
 const CLI_VERSION_MAX_BUFFER_BYTES = 64 * 1024;
+const STDIN_OPEN_SCRIPT_VERSION_READS: ReadonlySet<AgentProviderId> = new Set(["opencode"]);
 
 interface VersionReadOptions {
   readonly timeout: number;
@@ -1718,12 +1753,14 @@ function launchedVersionOutput(
   launchProcess: ProcessLaunch,
   target: VersionTarget,
   { timeout, env }: VersionReadOptions,
+  keepStdinOpen = false,
 ): Effect.Effect<{ stdout: string }, ProviderClientOperationError> {
   return launchedProcessOutput(launchProcess, {
     ...target,
     env,
     timeoutMs: timeout,
     maxBuffer: CLI_VERSION_MAX_BUFFER_BYTES,
+    keepStdinOpen,
   }).pipe(Effect.mapError((failure) => providerFailure(failure.cause)));
 }
 
@@ -1754,12 +1791,13 @@ function versionOutput(
   launchPath: { launchPath?: string },
   options: VersionReadOptions,
   launchProcess: ProcessLaunch | undefined,
+  scriptKeepsStdinOpen: boolean,
 ): Effect.Effect<{ stdout: string }, ProviderClientOperationError> {
   const env = { ...options.env, ...cliPathEnvironment(launchPath) };
   if (isWindowsLauncherScript(candidate)) {
     const target = windowsLauncherScriptTarget(candidate, args);
     return launchProcess
-      ? launchedVersionOutput(launchProcess, target, { ...options, env })
+      ? launchedVersionOutput(launchProcess, target, { ...options, env }, scriptKeepsStdinOpen)
       : execFileVersionOutput(target, { ...options, env });
   }
   if (PROVIDER_PROCESS_GROUP) {
@@ -1815,6 +1853,7 @@ const readCliVersion = Effect.fn("Cli.readVersion")(function* (
     launch,
     { timeout, env: { ...process.env, ...providerEnv } },
     launchProcess,
+    STDIN_OPEN_SCRIPT_VERSION_READS.has(provider),
   ).pipe(
     Effect.mapError((failure) => {
       if (!(isDynamicRecord(failure.cause) && failure.cause.killed === true)) {

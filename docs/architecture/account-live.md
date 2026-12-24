@@ -382,6 +382,14 @@ Revoke rule: a removed member must lose the host in 130 s or less. A removal sen
 next list does not show the host. When the notice does not arrive, the copy is too old after 120 s
 and the next list reads D1.
 
+Empty list: the object accepts an empty list from a replica, the same as a list with servers. It
+reads the primary first when a `servers` or `profile` change came less than 5 minutes ago, and when
+the client has only the main bookmark. Thus the first server shows immediately. This writes no
+object row. Before 2026-12-23 the object read each empty list again from the host D1 primary: about
+111,000 reads in 24 hours, and none of them found a server. A list that the Worker reads without the
+object has no change time, so it still reads an empty list again from the primary. E2E:
+`bun run test:host-list-replica-reads`.
+
 Failures: when the call to the object fails (for example, the binding is not there), the route reads
 D1 as before. When the D1 read in the object fails, the route returns the same error and does not
 read D1 again, so an overload does not double the reads. A `RemoteControlPlaneError` keeps its
@@ -572,9 +580,10 @@ WebSocket message to a Durable Object at 1/20 of a request.
 
 Switch:
 
-- The Worker setting `HOST_LIVE_PUSH` turns it on (`on`). It needs the `HOST_STATE` binding too. It is not set in production, preview or test: the pushes use HTTP.
-- To turn it on, add `"HOST_LIVE_PUSH": "on"` to the production `vars` of
-  `apps/auth-api/wrangler.jsonc`. `HostState` reads the setting from the objects Worker, not from
+- The Worker setting `HOST_LIVE_PUSH` turns it on (`on`). It needs the `HOST_STATE` binding too.
+- It is `on` in the production `vars` of
+  `apps/auth-api/wrangler.jsonc`. It is not set in preview or test: there the pushes use HTTP.
+- `HostState` reads the setting from the objects Worker, not from
   the route. The deploy script deploys the objects Worker first, and that deploy closes all
   sockets. The hosts connect again after 0.5 s to 2.5 s, also when the main Worker is still the old
   one, and get the hello from the new object. So all hosts get it in 0.5 s to 2.5 s.

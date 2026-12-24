@@ -310,6 +310,7 @@ export const messages = {
   "mobile.server.routines.status.paused": "Pausiert",
   "mobile.server.routines.status.failed": "Fehlgeschlagen",
   "mobile.server.routines.status.completed": "Abgeschlossen",
+  "mobile.server.routines.zoneTime": "Ortszeit {city}",
   "mobile.server.threads.unsupported": "Dieser Host unterstützt keine Threads. Aktualisiere OpenBot auf dem Host.",
   "mobile.server.threads.agentLabel": "Thread mit {name} starten",
   "mobile.server.threads.section.needsYou": "Braucht dich",
@@ -354,14 +355,13 @@ export const messages = {
   "mobile.server.threads.stop": "Thread stoppen",
   "mobile.server.threads.close": "Archivieren",
   "mobile.server.threads.reopen": "Wiederherstellen",
-  "mobile.server.threads.closedNote":
-    "Dieser Thread ist archiviert. Stelle ihn wieder her, um eine Nachricht zu senden.",
   "mobile.server.threads.queued": "Nachrichten, die in diesem Thread warten",
   "mobile.server.threads.failedTitle": "Der Thread ist fehlgeschlagen",
   "mobile.server.threads.failedBody":
     "Der Anbieter hat keinen Grund genannt. Sende eine Nachricht, um es erneut zu versuchen.",
   "mobile.server.threads.messagePlaceholder": "Nachricht an den Thread",
   "mobile.server.threads.continuePlaceholder": "Thread fortsetzen",
+  "mobile.server.threads.restorePlaceholder": "Zum Wiederherstellen Nachricht senden",
   "mobile.server.threads.notFound": "Dieser Thread ist nicht mehr auf dem Server.",
   "mobile.server.threads.error.start": "Der Thread konnte nicht gestartet werden.",
   "mobile.server.threads.error.send": "Die Nachricht konnte nicht an den Thread gesendet werden.",
@@ -704,6 +704,13 @@ export const messages = {
   "mobile.server.settings.memoryReviewTurns": { one: "Alle {count} Runde", other: "Alle {count} Runden" },
   "mobile.server.settings.memoryReviewLoadFailed":
     "Die Einstellung für die Erinnerungsprüfung konnte nicht geladen werden.",
+  "mobile.server.settings.skillLimit": "Fähigkeiten pro Agent",
+  "mobile.server.settings.skillLimitDescription": "Wie viele Fähigkeiten jeder Agent auf diesem Server haben kann.",
+  "mobile.server.settings.skillLimitLoadFailed": "Das Fähigkeitenlimit dieses Servers konnte nicht geladen werden.",
+  "mobile.server.settings.skillLimitSaveFailed":
+    "Das Fähigkeitenlimit konnte nicht gespeichert werden. Versuche es erneut.",
+  "mobile.server.settings.skillLimitUnsupported":
+    "Aktualisiere OpenBot auf diesem Server, um sein Fähigkeitenlimit hier zu ändern.",
   "mobile.server.settings.skillLearning": "Fähigkeiten lernen",
   "mobile.server.settings.skillLearningDescription":
     "Ob Agenten auf diesem Server das Gelernte als Fähigkeiten speichern.",
@@ -904,7 +911,7 @@ export const messages = {
     "{host} entfernt den API-Schlüssel und das Master-Passwort. Agenten auf {host} können keine Logins mehr aus Bitwarden ausfüllen.",
   "mobile.server.connectors.github.title": "GitHub",
   "mobile.server.connectors.github.description":
-    "Alle Agenten auf {host} können deine GitHub-Repositories, Issues und Pull Requests sowie gh und git verwenden.",
+    "Agenten auf {host} können deine GitHub-Repositories, Issues und Pull Requests sowie gh und git verwenden.",
   "mobile.server.connectors.github.unavailable": "OpenBot auf diesem Server kann GitHub nicht verbinden.",
   "mobile.server.connectors.github.connect": "GitHub verbinden",
   "mobile.server.connectors.github.codeTitle": "Gib diesen Code auf GitHub ein",
@@ -913,6 +920,8 @@ export const messages = {
   "mobile.server.connectors.github.copyAndOpen": "Code kopieren und GitHub öffnen",
   "mobile.server.connectors.github.accountTitle": "Konto",
   "mobile.server.connectors.github.connectedAs": "Verbunden als @{login}",
+  "mobile.server.connectors.github.agentsFooter":
+    "Gilt für die GitHub-Werkzeuge, gh und git. Ein Agent kann trotzdem eine GitHub-Anmeldung finden, die auf seinem Computer gespeichert ist.",
   "mobile.server.connectors.github.chooseRepositories": "Repositories auswählen",
   "mobile.server.connectors.github.repositoriesFooter":
     "Agenten können nur Repositories verwenden, in denen die OpenBot GitHub App installiert ist.",
@@ -1229,6 +1238,8 @@ export const messages = {
     "Eine andere Verknüpfung läuft. Warte, bis sie endet, und versuche es dann erneut.",
   "mobile.server.connectors.whatsapp.failedUnavailable":
     "OpenBot kann WhatsApp nicht erreichen. Prüfe die Internetverbindung.",
+  "mobile.server.connectors.whatsapp.failedDeclined":
+    "WhatsApp hat die Verbindung von OpenBot nicht angenommen. Warte ein paar Minuten und versuche es dann erneut.",
   "mobile.server.connectors.whatsapp.tryAgain": "Wiederholen",
   "mobile.server.connectors.whatsapp.agentStepDescription":
     "Dieser neue Agent beantwortet die Nachrichten für OpenBot unter {number} und unter jeder Nummer, die du später verknüpfst.",
@@ -1394,6 +1405,7 @@ export const messages = {
   "mobile.server.providers.addAccountWithCode": "Konto mit Code hinzufügen",
   "mobile.server.providers.addAccountWithKey": "Konto mit API-Schlüssel hinzufügen",
   "mobile.server.providers.accountFailedTitle": "Das Konto konnte nicht geändert werden",
+  "mobile.server.providers.accountSignInAgain": "Erneut anmelden",
   "mobile.server.providers.accountSignInWithCode": "Mit Code anmelden",
   "mobile.server.providers.accountsKeyHint":
     "Jeder Agent nutzt ein Konto. Wähle es in den Einstellungen des Agenten. Ein neues Konto braucht einen API-Schlüssel dieses Kontos.",
@@ -1529,7 +1541,7 @@ export const messages = {
     "Oder nutzen Sie einen Anthropic-API-Schlüssel. Er funktioniert ohne Claude-Tarif. Anthropic rechnet jede Anfrage über den Schlüssel ab.",
   "mobile.server.providers.claudePlanHint": "Die Claude-Anmeldung braucht einen Claude-Tarif mit Claude Code.",
   "mobile.server.providers.museKeyInUse":
-    "Muse nutzt diesen Schlüssel, nicht deine Anmeldung. Entferne den Schlüssel, um deine Anmeldung zu nutzen.",
+    "Muse Code nutzt diesen Schlüssel, nicht deine Anmeldung. Entferne den Schlüssel, um deine Anmeldung zu nutzen.",
   "mobile.server.providers.sectionUse": "Verwendung",
   "mobile.server.providers.useProvider": "{name} verwenden",
   "mobile.server.providers.turnOnToUse": "Schalte {name} ein, um ihn zu verwenden.",
@@ -1543,7 +1555,21 @@ export const messages = {
   "mobile.server.acpRegistry.updateFailedTitle": "Der Agent konnte nicht aktualisiert werden",
   "mobile.server.acpRegistry.removeFailedTitle": "Die Laufzeit konnte nicht entfernt werden",
   "mobile.server.acpRegistry.cancelFailedTitle": "Die Installation konnte nicht abgebrochen werden",
+  "mobile.server.customProviders.tooManyModels":
+    "Ein Endpunkt kann höchstens {max} Modelle haben. Bearbeite ihn und entferne die Modelle, die du nicht brauchst.",
   "mobile.server.customProviders.removeFailedTitle": "Der Endpunkt konnte nicht entfernt werden",
+  "mobile.server.customProviders.unreadableUnnamed": "Endpunkt ohne Namen",
+  "mobile.server.customProviders.unreadable":
+    "OpenBot kann diesen gespeicherten Endpunkt nicht lesen, daher können Agenten seine Modelle nicht verwenden. Entferne ihn und füge ihn dann erneut hinzu.",
+  "mobile.server.customProviders.unreadableRemoveBody":
+    "Dadurch werden die gespeicherte Adresse, die Modelle und der API-Schlüssel gelöscht. Du kannst das nicht rückgängig machen.",
+  "mobile.server.customProviders.unreadableList":
+    "OpenBot kann die Datei mit deinen gespeicherten Endpunkten nicht lesen, daher können Agenten deren Modelle nicht verwenden. Beginne eine neue Liste und füge deine Endpunkte dann erneut hinzu. OpenBot behält die alte Datei.",
+  "mobile.server.customProviders.newList": "Neue Liste beginnen",
+  "mobile.server.customProviders.newListTitle": "Neue Liste beginnen?",
+  "mobile.server.customProviders.newListBody":
+    "Die neue Liste ist leer, daher musst du deine Endpunkte und ihre API-Schlüssel erneut hinzufügen. OpenBot behält die alte Datei.",
+  "mobile.server.customProviders.newListFailed": "Es konnte keine neue Liste begonnen werden.",
   "mobile.server.mcp.unsupported": "Aktualisiere OpenBot auf diesem Server, um seine MCP-Server hier zu verwalten.",
   "mobile.server.mcp.accessUnsupported":
     "Aktualisiere OpenBot auf diesem Server, um festzulegen, wer seine MCP-Server erhält.",
@@ -1563,7 +1589,7 @@ export const messages = {
   "mobile.server.mcp.stdioDescription": "Der Server startet diesen Befehl auf dem Computer des Servers.",
   "mobile.server.mcp.httpDescription": "Jeder Anbieter kann einen HTTP-MCP-Server verwenden.",
   "mobile.server.mcp.providerLimit":
-    "Nur Claude und Codex: Die anderen Anbieter erhalten keinen Server mit einem Arbeitsverzeichnis.",
+    "Manche Anbieter erhalten diesen Server nicht, weil sie ihn nicht in einem Arbeitsverzeichnis starten können.",
   "mobile.server.mcp.command": "Befehl",
   "mobile.server.mcp.commandHint": "Nur das Programm. Schreibe jedes Wort danach in Argumente.",
   "mobile.server.mcp.arguments": "Argumente",
@@ -1698,6 +1724,8 @@ export const messages = {
   "mobile.server.planLimits.window.total": "Gesamt",
   "mobile.server.planLimits.window.cursorModels": "Cursor-Modelle",
   "mobile.server.planLimits.window.otherModels": "Andere Modelle",
+  "mobile.server.planLimits.money.balance": "Guthaben",
+  "mobile.server.planLimits.money.spentThisMonth": "Diesen Monat ausgegeben",
   "mobile.server.settings.updates": "Updates",
   "mobile.server.settings.updateAvailable": "Update verfügbar",
   "mobile.server.route.updates": "Updates",
@@ -2137,6 +2165,10 @@ export const messages = {
     "Aktualisiere die Dashboard-Karte „{title}“ (ID {id}) mit aktuellen Daten.",
   "mobile.server.dashboard.changeFailed": "Die Änderung am Dashboard wurde nicht gespeichert.",
   "mobile.server.dashboard.tryAgain": "Versuche es erneut.",
+  "mobile.server.dashboard.dataTable": "Datentabelle",
+  "mobile.server.dashboard.pageStatic":
+    "Ohne Skripte und externe Inhalte angezeigt, weil externe Inhalte auf diesem Server aus sind.",
+  "mobile.server.dashboard.quote": "Zitieren",
   "mobile.server.providers.updateAllFailedTitle": "Einige Updates wurden nicht gestartet",
   "mobile.server.route.googleApps": "Google-Apps",
   "mobile.server.googleApps.unsupported":
@@ -2165,6 +2197,7 @@ export const messages = {
   "mobile.server.googleApps.balance": "Guthaben",
   "mobile.server.googleApps.addCredits": "Credits hinzufügen",
   "mobile.server.googleApps.addCreditsHint": "Verschiebe Credits von deinem Konto auf diesen Server.",
+  "mobile.server.googleApps.noBuyInApp": "In der App kannst du keine Credits kaufen.",
   "mobile.server.googleApps.limitSection": "Monatliches Credit-Limit",
   "mobile.server.googleApps.limit": "Monatliches Credit-Limit",
   "mobile.server.googleApps.limitAmount": "Limit",

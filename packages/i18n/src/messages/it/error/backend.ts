@@ -65,6 +65,11 @@ export const messages = {
   "error.backend.browserSignInSitePrompt":
     "Questo sito chiede il proprio nome utente e la propria password. OpenBot non può inviare questo tipo di accesso da questo computer.",
   "error.backend.browserStopUnsupported": "Questo host remoto non può interrompere il caricamento di una pagina.",
+  "error.backend.browserSiteDataUnsupported": "Questo host remoto non può cancellare i dati del sito.",
+  "error.backend.browserSiteDataUnavailable":
+    "Questa scheda non mostra un sito web, quindi non ha dati del sito da cancellare.",
+  "error.backend.browserSiteDataMoved":
+    "Questa scheda ora mostra un altro sito, quindi non è stato cancellato nulla. Apri di nuovo il menu della scheda.",
   "error.backend.browserLocationFailed": "Impossibile impostare la posizione per la pagina.",
   "error.backend.browserPermissionsUnsupported": "Questo host remoto non può rispondere alle richieste di posizione.",
   "error.backend.browserLocationRequired": "Invia la posizione del dispositivo per consentire la richiesta.",
@@ -86,12 +91,26 @@ export const messages = {
     "Il provider non è riuscito a compattare questa chat e riprova. I nuovi messaggi di questa chat attendono la fine della compattazione. Se non termina presto, OpenBot la interrompe e invia i tuoi messaggi.",
   "error.backend.contextCompactionFailed":
     "La compattazione di questa chat non è riuscita. La chat non è cambiata. I messaggi in attesa vanno ora all’agente.",
+  "error.backend.contextCompactionRefused":
+    "{provider} ha rifiutato di compattare questa chat. La chat non è cambiata. I messaggi in attesa vanno ora all’agente. Seleziona «Compatta ora» per riprovare, oppure avvia una nuova chat.",
+  "error.backend.contextCompactionRefusedStopped":
+    "{provider} ha rifiutato di compattare questa chat. Due compattazioni di fila di questa chat non sono riuscite, quindi OpenBot smette di compattarla automaticamente. Seleziona «Compatta ora» per riprovare, oppure avvia una nuova chat.",
   "error.backend.contextCompactionTimedOut":
     "La compattazione di questa chat ha richiesto troppo tempo, quindi OpenBot l’ha interrotta. La chat non è cambiata. I messaggi in attesa vanno ora all’agente.",
   "error.backend.providerModelAtCapacity":
     "Il modello è al limite della capacità. Il provider riproverà tra qualche minuto. Per continuare ora, interrompi il turno e scegli un altro modello.",
   "error.backend.providerRetrying":
     "Il provider non è riuscito a completare questa richiesta {attempts} volte e riprova. Se l'agente non continua, interrompi il turno.",
+  "error.backend.providerRetryingNetwork":
+    "Il provider non è riuscito a completare questa richiesta {attempts} volte e riprova. L'ultima volta, la connessione al provider non è riuscita. Se l'agente non continua, interrompi il turno.",
+  "error.backend.providerRetryingTimeout":
+    "Il provider non è riuscito a completare questa richiesta {attempts} volte e riprova. L'ultima volta, il provider non ha risposto in tempo. Se l'agente non continua, interrompi il turno.",
+  "error.backend.providerRetryingRateLimited":
+    "Il provider non è riuscito a completare questa richiesta {attempts} volte e riprova. Al momento il provider limita le richieste, quindi potrebbero volerci alcuni minuti. Per continuare ora, interrompi il turno e scegli un altro modello.",
+  "error.backend.providerRetryingServerError":
+    "Il provider non è riuscito a completare questa richiesta {attempts} volte e riprova. L'ultima volta, il server del provider era occupato o ha avuto un errore. Se l'agente non continua, interrompi il turno.",
+  "error.backend.providerRetryingSignIn":
+    "Il provider non è riuscito a completare questa richiesta {attempts} volte e riprova. L'ultima volta, il provider non ha accettato l'accesso. Se l'agente non continua, interrompi il turno.",
   "error.backend.providerRetryingLargeContext":
     "Il provider non è riuscito a completare questa richiesta {attempts} volte e riprova. Questa chat usa il {percent}% della finestra di contesto del modello. Se l'agente non continua, interrompi il turno: OpenBot compatterà la chat prima del prossimo messaggio.",
   "error.backend.sharedDataUnavailable": "Dati condivisi non disponibili.",
@@ -115,6 +134,12 @@ export const messages = {
     "Nessun membro di questo canale può compattare su richiesta. I membri che lo supportano compattano il contesto automaticamente quando è quasi pieno.",
   "error.backend.channelCompactProviderUnavailable":
     "Il provider dei membri del canale non funziona ora. Aggiorna i provider, poi compatta di nuovo il canale.",
+  "error.backend.channelCompactSessionUnavailable":
+    "I membri non sono riusciti ad aprire la conversazione del canale per compattarla. Invia un messaggio nel canale, poi compattalo di nuovo.",
+  "error.backend.channelCompactStartFailed":
+    "Il provider dei membri del canale non ha avviato la compattazione. Compatta di nuovo il canale più tardi, oppure inizia una nuova conversazione.",
+  "error.backend.channelMemberCompactNotStarted":
+    "Questo agente non è riuscito a compattare la sua conversazione del canale. Gli altri membri del canale hanno compattato le loro. Compatta di nuovo il canale più tardi.",
   "error.backend.channelArchived": "Per inviare messaggi o cambiare le attività, ripristina prima questo canale.",
   "error.backend.channelArchiveRunning": "Interrompi il lavoro in corso in questo canale, poi eliminalo.",
   "error.backend.channelReferenceUnavailable": "Il messaggio del canale citato non è disponibile.",
@@ -157,6 +182,8 @@ export const messages = {
     "Il modello del responsabile ha raggiunto il limite di utilizzo. Scegli un membro o un altro modello per il responsabile.",
   "error.backend.channelLeadBlocked":
     "Il provider del responsabile ha bloccato questa richiesta. Modifica la richiesta o scegli un membro.",
+  "error.backend.channelLeadSafetyBlocked":
+    "Il modello del responsabile ha bloccato questa richiesta per le sue regole di sicurezza. Anche i messaggi precedenti di questo canale possono causarlo. Per continuare, riassegna questa attività a un membro. Oppure seleziona Annulla attività, avvia una nuova conversazione in Impostazioni di questo canale e invia di nuovo la richiesta con altre parole.",
   "error.backend.channelLeadNoAnswer":
     "Il modello del responsabile non ha dato una risposta. Riprova o scegli un membro.",
   "error.backend.channelLeadProviderError":
@@ -189,6 +216,8 @@ export const messages = {
     "Le richieste al fornitore non sono riuscite nelle ultime tre esecuzioni pianificate di «{name}». La pianificazione è ancora attiva. Controlla la cronologia delle esecuzioni e il modello dell’agente.",
   "error.backend.routineRunFailedNoReason":
     "L’esecuzione si è fermata con un errore, ma senza un motivo. Apri l’esecuzione per vedere cosa ha fatto l’agente.",
+  "error.backend.routineRunNotStarted":
+    "OpenBot non ha potuto aprire la cartella dell’agente, quindi questa esecuzione non è partita.",
   "error.backend.turnNotStarted": "Il provider non ha avviato questo turno.",
   "error.backend.turnStartUnconfirmed":
     "{provider} non ha confermato in tempo di aver avviato questo messaggio. OpenBot non lo invia di nuovo, così il lavoro non viene eseguito due volte. OpenBot attende fino a 5 minuti che l’agente inizi.",
@@ -250,6 +279,9 @@ export const messages = {
   "error.backend.videoGenerationFailed": "La generazione del video non è riuscita.",
   "error.backend.videoGenerationNoVideo": "La generazione del video non ha restituito alcun video.",
   "error.backend.videoGenerationInterrupted": "La generazione del video è stata interrotta.",
+  "error.backend.imageGenerationNoReason": "Il provider non ha creato l'immagine e non ha detto perché. Riprova.",
+  "error.backend.imageGenerationNoImage": "La generazione dell'immagine non ha restituito alcuna immagine.",
+  "error.backend.imageGenerationInterrupted": "La generazione dell'immagine è stata interrotta.",
   "error.backend.grokVideoNoQuota": "Il tuo account Grok non può creare video. Genera il video con i crediti.",
   "error.backend.attachmentNotRegularFile": "È possibile allegare solo file normali: {name}",
   "error.backend.attachmentCopyFailed": "OpenBot non ha potuto copiare {name}.",
@@ -322,6 +354,10 @@ export const messages = {
   "error.backend.messagePinNotFound": "Questo messaggio non è nella chat.",
   "error.backend.messagePinLimit": "Questa chat ha 50 messaggi fissati. Rimuovine uno prima di fissarne un altro.",
   "error.backend.routineFlowHandoffFailed": "La routine non ha potuto affidare il lavoro a questo agente.",
+  "error.backend.routineFlowNoReport":
+    "L’agente precedente ha finito senza un resoconto, quindi questo agente non è partito.",
+  "error.backend.routineFlowEarlierAgentEnded":
+    "L’agente precedente non ha finito il suo lavoro, quindi questo agente non è partito.",
   "error.backend.mcpServerLimit": "OpenBot gestisce fino a {limit} server MCP.",
   "error.backend.mcpServerNameTaken": "Un server MCP con il nome {name} esiste già.",
   "error.backend.mcpServerInvalid": "OpenBot non può salvare questa configurazione del server MCP.",
@@ -348,7 +384,9 @@ export const messages = {
   "error.backend.googleAppsLimitReached":
     "{service} si è fermato: questo server ha usato il suo limite mensile di crediti per le app Google. Un proprietario o un amministratore può cambiare il limite in Impostazioni server > App Google.",
   "error.backend.googleAppsNoCredits":
-    "{service} si è fermato: questo server ha usato le chiamate gratuite alle app Google di questo mese e non ha crediti sufficienti per altre. Le nuove chiamate gratuite iniziano il mese prossimo. Un proprietario o un amministratore può acquistare crediti in Impostazioni server > App Google.",
+    "{service} si è fermato: questo server non ha crediti sufficienti per altre chiamate alle app Google. Un proprietario o un amministratore può acquistare crediti in Impostazioni server > App Google.",
+  "error.backend.googleAppsBuyOnComputer":
+    "{service} si è fermato: questo server ha usato le chiamate gratuite alle app Google di questo mese e non ha crediti sufficienti per altre. Le nuove chiamate gratuite iniziano il mese prossimo. Su un computer, un proprietario o un amministratore può acquistare crediti in Impostazioni server > App Google.",
   "error.backend.googleAppsCreditsUnavailable":
     "OpenBot non riesce a ottenere crediti per le chiamate a {service} ora. Riprova più tardi.",
   "error.backend.googleAppsMonthlyLimit":
@@ -364,6 +402,8 @@ export const messages = {
     "OpenBot non ha trovato Paper. Installa Paper Desktop sul computer su cui è in esecuzione OpenBot. Avvia Paper Desktop, apri un file e riprova a connetterti. Oppure collega l’app Paper Cloud, che funziona senza Paper Desktop.",
   "error.backend.mcpProviderLimit":
     "Questo agente può usare solo un numero limitato di server MCP. Per usare questo server, disattiva un server MCP che non serve all’agente.",
+  "error.backend.mcpWorkingDirectoryConfined":
+    "Un agente con Solo workspace non può avviare un server MCP in una cartella di lavoro. Svuota la cartella di lavoro del server o scegli Accesso completo nelle impostazioni dell'agente.",
   "error.backend.mcpRegistrationRefused":
     "Il server di accesso non accetta ancora OpenBot come app. La causa non è il tuo account. Usa un altro modo per connetterti, come un server MCP locale.",
   "error.backend.mcpRegistrationUnavailable":
@@ -394,6 +434,10 @@ export const messages = {
   "error.backend.mcpServerExited":
     "Il server si è fermato prima di rispondere. Esegui il comando in un terminale per vedere il suo errore.",
   "error.backend.mcpServerExitedWithOutput": "Il server si è fermato prima di rispondere. Ha scritto: {detail}",
+  "error.backend.mcpServerExitedWithCode":
+    "Il server si è fermato con il codice di uscita {code} prima di rispondere. Ha scritto: {detail}",
+  "error.backend.mcpServerExitedSilentlyWithCode":
+    "Il server si è fermato con il codice di uscita {code} prima di rispondere e non ha scritto alcun testo di errore. OpenBot lo avvia con meno variabili d'ambiente di un terminale, e non nella cartella del terminale. Se gli serve una variabile, come una chiave API, aggiungi il suo nome in Variabili d'ambiente passate: il server riceve allora il valore dal computer che esegue OpenBot. Se legge file da una cartella, imposta Directory di lavoro su quella cartella: allora solo gli agenti Claude e Codex ricevono questo server.",
   "error.backend.mcpServerDownloadFailed":
     "Il server non si è avviato perché il download non è riuscito. Controlla la connessione a internet, poi riprova.",
   "error.backend.mcpServerFailedToStart": "Il server non si è avviato: {reason}",
@@ -410,6 +454,8 @@ export const messages = {
   "error.backend.mcpServerStoppedDuringCall": "Il server MCP si è fermato prima di rispondere a questa chiamata.",
   "error.backend.mcpToolSchemaRefused":
     "Il suo strumento {tool} ha un formato di input che questo provider non riesce a leggere. Gli agenti con altri provider ricevono ancora il server.",
+  "error.backend.mcpServerToolFormatRefusedByModel":
+    "Il modello di un agente OpenCode non riesce a leggere il formato di input dello strumento {tool} di {name}, quindi l'agente funziona senza {name} in quella chat. Per usare {name}, scegli un altro modello e avvia una nuova chat.",
   "error.backend.mcpServerSignInForProvider":
     "{provider} non è riuscito a usare il server MCP {name} perché il server chiede l’accesso. Apri {name} in Marketplace, App, e scegli Accedi.",
   "error.backend.mcpServerKeyForProvider":
@@ -444,6 +490,8 @@ export const messages = {
     "Nessun server risponde a {address} su questo computer. Avvia il server, oppure attivalo nell’app che lo esegue, poi riprova.",
   "error.backend.mcpServerBlocked":
     "Questo computer ha bloccato la connessione al server. Controlla il firewall o il software di sicurezza e riprova.",
+  "error.backend.mcpServerCookieCheck":
+    "Questo server richiede un controllo del browser che imposta un cookie. OpenBot non può conservare questo cookie, quindi non può connettersi. Chiedi al proprietario del server di rimuovere questo controllo per questo indirizzo, oppure usa un altro indirizzo.",
   "error.backend.mcpServerIncompatible":
     "Qualcosa ha risposto a questo indirizzo, ma non come server MCP su Streamable HTTP. Controlla l’URL e aggiorna l’app che esegue il server.",
   "error.backend.mcpServerKeyNotAccepted":
@@ -524,6 +572,7 @@ export const messages = {
   "error.backend.steerQueuedOnly": "Solo i messaggi in coda possono essere indirizzati.",
   "error.backend.promptInactive": "Il prompt non è più attivo.",
   "error.backend.promptAnswerMismatch": "La risposta a un prompt non corrisponde a una domanda attiva.",
+  "error.backend.promptChoiceOnly": "Questa domanda accetta solo le opzioni elencate. Rispondi con una di queste.",
   "error.backend.approvalInactive": "L’approvazione non è più attiva.",
   "error.backend.feedbackNeedsPhone":
     "Solo l'app OpenBot del telefono può inviare questa segnalazione, perché aggiunge la versione e il log di assistenza del telefono. Apri questa chat sul telefono. Se vedi questo messaggio lì, aggiorna l'app del telefono.",
@@ -618,6 +667,7 @@ export const messages = {
   "error.backend.mcpSignInAppUnavailable": "Questo computer non può conservare un’app di accesso.",
   "error.backend.taskMoveRefused":
     "Solo un messaggio che hai inviato soltanto a questo agente può essere eseguito come attività.",
+  "error.backend.archiveThreadsInUse": "Questi thread sono di nuovo in uso, quindi restano aperti.",
   "error.backend.taskNotFound": "Questa attività non è disponibile.",
   "error.backend.taskClosed": "Questa attività è chiusa. Riaprila per inviare un messaggio.",
   "error.backend.taskStillRunning": "Questa attività è ancora in corso. Attendi che si fermi, poi chiudila.",

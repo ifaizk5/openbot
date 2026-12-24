@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, open, readdir, readFile, realpath } from "node:fs/promises";
 import { extname, isAbsolute, join, relative, resolve } from "node:path";
-import { DASHBOARD_ARTIFACT_DESCRIPTION } from "@openbot/contracts/artifact-links";
+import { DASHBOARD_ARTIFACT_DESCRIPTION, SHARED_GAME_DESCRIPTION } from "@openbot/contracts/artifact-links";
 import {
   checkHostedSitePath,
   HOSTED_SITE_ACCOUNT_LIMIT,
@@ -86,7 +86,19 @@ export interface HostedSiteServerCredential {
   machineToken: string;
 }
 
+export interface HostedSiteOwnServer {
+  hostId(): string | null;
+  register(): Effect.Effect<void, { readonly cause: unknown }>;
+  warn(message: string, cause: unknown): void;
+}
+
 const UNLINKED_SCOPE = "?scope=unlinked";
+const OWNED_SITE_DESCRIPTIONS = new Set([DASHBOARD_ARTIFACT_DESCRIPTION, SHARED_GAME_DESCRIPTION]);
+const FILE_UPLOAD_TIMEOUT_MS = 80_000;
+
+class HostedSiteLimitReached extends Error {
+  readonly code = "site_limit";
+}
 
 export class HostedSiteDesktopService {
   readonly #pendingUploads = new Map<string, PendingUpload>();
@@ -96,10 +108,12 @@ export class HostedSiteDesktopService {
     private readonly serverCredential: () => HostedSiteServerCredential | null = () => null,
     private readonly onSiteDetached: (siteId: string) => Effect.Effect<void, { readonly cause: unknown }> = () =>
       Effect.void,
+    private readonly ownServer: HostedSiteOwnServer | null = null,
   ) {}
 
   list(): Effect.Effect<HostedSiteList, HostedSiteFailure> {
     return Effect.gen({ self: this }, function* () {
+      yield* this.restoreOwnCredential();
       const credential = this.serverCredential();
       const unlinked = this.auth
         .requestAuthorized(`/v1/sites/${UNLINKED_SCOPE}`, { method: "GET" }, decodeSiteList)
@@ -120,6 +134,23 @@ export class HostedSiteDesktopService {
     });
   }
 
+  private restoreOwnCredential(): Effect.Effect<void> {
+    return Effect.gen({ self: this }, function* () {
+      const own = this.ownServer;
+      const hostId = own?.hostId()?.toLowerCase();
+      if (!own || !hostId || this.serverCredential()) return;
+      const account = yield* this.auth
+        .requestAuthorized("/v1/sites/", { method: "GET" }, decodeSiteList)
+        .pipe(toHostedSiteFailure);
+      if (account.sites.some((site) => site.serverId?.toLowerCase() === hostId))
+        yield* own.register().pipe(toHostedSiteFailure);
+    }).pipe(
+      Effect.catch(({ cause }) =>
+        Effect.sync(() => this.ownServer?.warn("The hosted sites of this server could not be restored.", cause)),
+      ),
+    );
+  }
+
   publish(
     input: PublishHostedSiteInput,
     allowedRoots?: readonly string[],
@@ -132,7 +163,7 @@ export class HostedSiteDesktopService {
     allowedRoots?: readonly string[],
   ): Effect.Effect<HostedSiteSummary, HostedSiteFailure> {
     const upload = this.upload(input, input.siteId, allowedRoots);
-    if (input.description === DASHBOARD_ARTIFACT_DESCRIPTION) return upload;
+    if (OWNED_SITE_DESCRIPTIONS.has(input.description)) return upload;
     return upload.pipe(Effect.tap(() => this.onSiteDetached(input.siteId).pipe(toHostedSiteFailure)));
   }
 
@@ -337,7 +368,7 @@ export class HostedSiteDesktopService {
               body: arrayBuffer(file.bytes),
             },
             decodeUploadResult,
-            30_000,
+            FILE_UPLOAD_TIMEOUT_MS,
           ),
         );
         pending.uploadedPaths.add(file.path);
@@ -361,7 +392,7 @@ export class HostedSiteDesktopService {
     if (authErrorCode(failure.cause) !== "site_limit") return Effect.fail(failure);
     const credential = serverScoped ? this.serverCredential() : null;
     const unlinkedFailure = new HostedSiteFailure({
-      cause: new Error(sourceText("error.site.unlinkedLimit", { count: HOSTED_SITE_UNLINKED_LIMIT })),
+      cause: new HostedSiteLimitReached(sourceText("error.site.unlinkedLimit", { count: HOSTED_SITE_UNLINKED_LIMIT })),
     });
     return this.siteSlots(serverScoped).pipe(
       Effect.matchEffect({
@@ -381,7 +412,7 @@ export class HostedSiteDesktopService {
           const minutes = reservation ? uploadMinutesLeft(reservation) : 0;
           const text =
             minutes > 0 ? sourceText("error.site.hiddenUploadLimit", { minutes, reason: limitText }) : limitText;
-          return Effect.fail(new HostedSiteFailure({ cause: new Error(text) }));
+          return Effect.fail(new HostedSiteFailure({ cause: new HostedSiteLimitReached(text) }));
         },
       }),
     );

@@ -18,6 +18,10 @@ export const messages = {
     "{provider} menolak pesan sehingga OpenBot mengakhiri prosesnya. Kirim ulang pesan Anda.",
   "error.provider.acpServerLost": "Koneksi {provider} terputus. Kirim ulang pesan Anda.",
   "error.provider.acpServerLostEnded": "Koneksi {provider} terputus sehingga OpenBot mengakhiri prosesnya.",
+  "error.provider.acpModelLimited":
+    "{provider} tidak dapat menjalankan model ini saat ini. Coba lagi sebentar lagi, atau pilih model lain.",
+  "error.provider.acpStopUnfinished":
+    "{provider} tidak menyelesaikan giliran yang dihentikan sehingga OpenBot mengakhiri prosesnya.",
   "error.provider.acpSettingsTimedOut": "{provider} tidak merespons tepat waktu. Coba lagi sebentar lagi.",
   "error.provider.acpPlanUsedUp":
     "Menurut {provider}, kuota paket Anda sudah habis. Pilih model lain atau tingkatkan paket {provider} Anda.",
@@ -27,10 +31,16 @@ export const messages = {
     "{provider} memproses pesan ini tanpa alat OpenBot sehingga agen tidak dapat menghubungi rekan tim, menggunakan browser, atau melampirkan file. Coba lagi.",
   "error.provider.acpToolsMissingInChat":
     "{provider} tidak memuat alat OpenBot di obrolan ini sehingga agen tidak dapat menghubungi rekan tim, menggunakan browser, atau melampirkan file di sini. Mulai obrolan baru untuk memuatnya lagi.",
+  "error.provider.acpRefusesOpenBotTools":
+    "{provider} tidak menerima alat OpenBot, jadi agen ini bekerja tanpanya. Agen ini tidak dapat menghubungi rekan timnya, menggunakan browser, melampirkan file, atau menggunakan server MCP Anda.",
   "error.provider.acpOwnMcpServerFailed":
     "{provider} gagal memulai server MCP {name} sehingga balasan terhenti. Server ini ada di pengaturan {provider} Anda sendiri, bukan di OpenBot. Hapus atau perbaiki server di sana, lalu mulai obrolan baru.",
   "error.provider.endpointsReadOnly":
     "Endpoint tersimpan ditulis oleh versi OpenBot yang lebih baru atau filenya tidak dapat dibaca. Perbarui OpenBot untuk mengubahnya.",
+  "error.provider.endpointsNewer":
+    "Versi OpenBot yang lebih baru menulis endpoint tersimpan. Perbarui OpenBot untuk mengubahnya.",
+  "error.provider.endpointsUnreadable":
+    "OpenBot tidak dapat membaca endpoint tersimpan, sehingga perubahan tidak disimpan. Di Pengaturan server → Penyedia → Penyedia khusus, mulai daftar baru. Lalu coba lagi.",
   "error.provider.endpointNoSecureStorage":
     "Komputer ini tidak memiliki penyimpanan aman sehingga kunci API atau header tidak dapat disimpan. Hapus keduanya atau gunakan endpoint yang tidak memerlukan kredensial.",
   "error.provider.endpointDuplicate":
@@ -148,6 +158,7 @@ export const messages = {
   "error.provider.headerNameTooLong": "Nama header terlalu panjang.",
   "error.provider.headerNameDuplicate": "Dua header memiliki nama yang sama.",
   "error.provider.headerValueInvalid": "Nilai header tidak ada atau terlalu panjang.",
+  "error.provider.headerValueCharacter": "Nilai header berisi karakter yang tidak diizinkan HTTP.",
   "error.provider.headerValueMissing": "Header {name} memerlukan nilai.",
   "error.provider.apiKeyTooLong": "Kunci API terlalu panjang.",
   "error.provider.localOnly": "Penyedia hanya dapat diubah di komputer yang menjalankan agen.",
@@ -175,6 +186,8 @@ export const messages = {
     "CLI Claude ditemukan tetapi gagal dimulai. Jalankan `claude --version` di terminal baru.",
   "error.provider.claudeManagedNotStarted": "Claude sudah diunduh tetapi gagal dimulai. Unduh lagi di OpenBot.",
   "error.provider.claudeMissing": "Claude belum diunduh. Unduh di OpenBot untuk melanjutkan.",
+  "error.provider.claudeCannotReadOpenBotFiles":
+    'Claude Code ini tidak dapat membuka file yang diberikan OpenBot. Ini dapat terjadi saat berjalan di WSL. Jika Penyedia menampilkan "Gunakan versi dari OpenBot" untuk Claude, pilih itu. Jika tidak, hapus Claude Code ini dari PATH di komputer yang menjalankan OpenBot, lalu mulai ulang OpenBot.',
   "error.provider.grokOutdated":
     "Versi CLI Grok {version} terlalu lama. OpenBot memerlukan versi 1.0.5 atau yang lebih baru.",
   "error.provider.grokNotStarted": "CLI Grok ditemukan tetapi gagal dimulai.",
@@ -230,12 +243,15 @@ export const messages = {
   "error.provider.cliBusyRetry": "CLI {provider} sedang memproses giliran. Tunggu hingga selesai, lalu coba lagi.",
   "error.provider.cliSigningIn":
     "CLI {provider} sedang dalam proses masuk. Selesaikan atau batalkan proses masuk, lalu perbarui.",
-  "error.provider.cliBusyUpdate": "CLI {provider} sedang memproses giliran. Tunggu hingga selesai, lalu perbarui.",
   "error.provider.cliSelectFailed": "OpenBot gagal memilih CLI terkelola yang terinstal.",
   "error.provider.noAuthenticatedAccount": "{provider} tidak memberikan akun yang terautentikasi.",
   "error.provider.codexModelProvider":
     "Codex di komputer ini menggunakan penyedia model lain yang tidak menggunakan akun ChatGPT atau kunci API OpenAI. Agen ChatGPT kini dapat menggunakan penyedia itu. Untuk menggunakan akun ChatGPT Anda, kembalikan pengaturan penyedia model Codex ke OpenAI.",
   "error.provider.signInExpired": "Sesi masuk {provider} Anda kedaluwarsa. Masuk lagi untuk melanjutkan.",
+  "error.provider.claudeFolderUnavailable":
+    "Claude tidak dapat memperbarui sesi masuknya karena foldernya {path} tidak tersedia. Hubungkan drive yang berisi folder ini, atau ganti nama tautannya agar Claude dapat membuat folder baru. Lalu coba lagi.",
+  "error.provider.claudeFolderReadOnly":
+    "Claude tidak dapat memperbarui sesi masuknya karena tidak dapat menulis ke foldernya {path}. Beri akun pengguna Anda akses tulis ke folder ini, lalu kirim pesan Anda lagi.",
   "error.provider.cliActivateFailed": "OpenBot gagal mengaktifkan CLI terkelola.",
   "error.provider.noMainlandChinaSignIn": "{provider} tidak menyediakan metode masuk untuk Tiongkok daratan.",
   "error.provider.cliNewVersionNotStarted": "Versi baru gagal dimulai.",
@@ -271,6 +287,8 @@ export const messages = {
     "Endpoint “{provider}” di {host} tidak menerima koneksi atau menutupnya. Pastikan servernya berjalan dan firewall atau proksi tidak memblokirnya. Lalu coba lagi.\n{detail}",
   "error.provider.customEndpointCertificate":
     "Sertifikat keamanan endpoint “{provider}” di {host} tidak dipercaya oleh komputer yang menjalankan OpenBot. Di Pengaturan server → Penyedia, gunakan alamat dengan sertifikat tepercaya atau tambahkan sertifikat ke komputer itu. Lalu coba lagi.\n{detail}",
+  "error.provider.customEndpointRequestNotFound":
+    "Endpoint “{provider}” di {host} tidak dapat menemukan model ini atau alamat permintaan. Di Pengaturan server → Penyedia, periksa URL dasar dan ID model “{provider}”. Atau pilih model lain. Lalu coba lagi.\n{detail}",
   "error.provider.customEndpointUnreachable":
     "OpenBot gagal terhubung ke endpoint “{provider}” di {host}. Periksa URL dasar di Pengaturan server → Penyedia dan koneksi jaringan komputer yang menjalankan OpenBot. Lalu coba lagi.\n{detail}",
   "error.provider.opencodeKeyExpired":
@@ -310,18 +328,26 @@ export const messages = {
     "Terjadi kegagalan di pihak penyedia model. Penyebabnya bukan koneksi Anda. Coba lagi nanti atau pilih model lain.\n{detail}",
   "error.provider.opencodeModelUnavailable":
     "Model ini tidak tersedia untuk Anda. Pilih model lain untuk agen ini.\n{detail}",
+  "error.provider.opencodeRequestNotFound":
+    "Penyedia model tidak dapat menemukan model ini atau alamat permintaan. Pilih model lain, lalu kirim pesan Anda lagi.\n{detail}",
   "error.provider.opencodeIncompleteReply":
     "Balasan model terpotong atau tidak valid. Kirim ulang pesan Anda atau pilih model lain.\n{detail}",
   "error.provider.opencodeOutputLimit":
     "Balasan model tiga kali melebihi batas keluaran sehingga giliran terhenti. Pilih tingkat upaya lebih rendah atau model lain, lalu kirim ulang pesan Anda.",
   "error.provider.opencodeOutputLimitEndpoint":
     "Balasan model tiga kali melebihi batas keluaran sehingga giliran terhenti. Di Pengaturan, buka Penyedia khusus, klik Edit pada endpoint ini, lalu naikkan Output maksimum model ini. Anda juga dapat memilih tingkat upaya lebih rendah atau model lain.",
+  "error.provider.opencodeOutputLimitEndpointNoLowerEffort":
+    "Balasan model tiga kali melebihi batas keluaran sehingga giliran terhenti. Di Pengaturan, buka Penyedia khusus, klik Edit pada endpoint ini, lalu naikkan Output maksimum model ini. Anda juga dapat memilih model lain.",
+  "error.provider.opencodeOutputLimitNoLowerEffort":
+    "Balasan model tiga kali melebihi batas keluaran sehingga giliran terhenti. Pilih model lain, lalu kirim ulang pesan Anda.",
   "error.provider.opencodeContextFull":
     "Obrolan ini memenuhi jendela konteks model, sehingga model tidak punya ruang untuk menjawab. Padatkan konteks atau mulai obrolan baru, lalu kirim ulang pesan Anda.",
   "error.provider.opencodeReasoningOverlap":
     "OpenCode gagal membaca penalaran model ini pada tingkat upaya ini. Pilih tingkat upaya lebih rendah atau model lain, lalu kirim ulang pesan Anda.",
   "error.provider.opencodeModelNotServed":
     "Penyedia model saat ini tidak menawarkan model ini untuk akun Anda. Pilih model lain, lalu kirim ulang pesan Anda.",
+  "error.provider.opencodeToolFormatRefused":
+    "Model ini tidak dapat membaca format masukan alat dari salah satu aplikasi Anda sehingga agen ini tidak menjawab. Pilih model lain, atau nonaktifkan aplikasi satu per satu di Marketplace > Aplikasi, lalu kirim ulang pesan Anda. Alat itu juga dapat berasal dari server MCP di pengaturan OpenCode Anda sendiri.",
   "error.provider.opencodeSafetyBlocked":
     "Penyedia model memblokir pesan ini karena aturan keamanannya. Kirim ulang permintaan dengan kata-kata lain. Jika pesan berikutnya juga diblokir, mulai obrolan baru atau pilih model lain.",
   "error.provider.opencodeNetwork":
@@ -347,8 +373,11 @@ export const messages = {
     "OpenCode gagal membuka database karena telah diubah oleh versi OpenCode yang lebih baru. Perbarui OpenCode ke versi 2 atau yang lebih baru, lalu coba lagi.",
   "error.provider.grokDefaultModelNotAllowed":
     "Grok gagal dimulai karena pengaturan allowed_models dalam konfigurasinya tidak mencakup model bawaan. Tambahkan model bawaan ke allowed_models atau hapus allowed_models, lalu coba lagi.",
+  "error.provider.hermesContextTooSmall":
+    "Hermes tidak dapat dimulai karena jendela konteks model default-nya lebih kecil dari 64.000 token yang dibutuhkan. Di Ollama, LM Studio, atau server lokal lain, muat model dengan konteks lebih panjang. Atau pilih model default lain di Hermes. Lalu coba lagi.",
   "error.provider.opencodeNoAnswer":
     "Model OpenCode mengakhiri giliran tanpa jawaban. Coba lagi atau pilih model lain.",
+  "error.provider.opencodeSubagentNoAnswer": "Subagen berakhir tanpa jawaban. Minta agen untuk menjalankannya lagi.",
   "error.provider.opencodeReasoningWithoutAnswer":
     "Model OpenCode mengakhiri giliran setelah menalar tanpa memberikan jawaban. Coba lagi atau pilih model lain.",
   "error.provider.opencodeToolCallsAsText":
@@ -361,9 +390,13 @@ export const messages = {
     "{provider} menjalankan beberapa langkah, lalu mengakhiri giliran tanpa jawaban. Tanyakan kepada agen apa yang telah dilakukannya sebelum mengirim ulang permintaan yang sama.",
   "error.provider.stepsWithoutAnswer":
     "{provider} menjalankan beberapa langkah tetapi tidak menjawab. Tanyakan kepada agen apa yang telah dilakukannya sebelum mencoba lagi.",
+  "error.provider.routineNoReport":
+    "{provider} menjalankan beberapa langkah tetapi tidak mengirim laporan. Buka pelaksanaan untuk melihat tindakan agen sebelum menjalankan rutinitas lagi.",
   "error.provider.acpRefusedNoReason": "{provider} berhenti tanpa jawaban. Kirim ulang pesan.",
   "error.provider.channelNoAnswer":
     "{provider} mengakhiri giliran tanpa jawaban. Di saluran, klik Lanjutkan untuk menjalankan tugas lagi atau Alihkan untuk memberikannya kepada anggota lain.",
+  "error.provider.channelStepsWithoutAnswer":
+    "{provider} menjalankan beberapa langkah tetapi tidak menjawab. Lanjutkan dapat mengulangi langkah-langkah ini.",
   "error.provider.acpProcessStopped": "{provider} berhenti sebelum menjawab. Kirim ulang pesan.",
   "error.provider.acpProcessStoppedWithOutput":
     "{provider} berhenti sebelum menjawab. Kirim ulang pesan. Pesan penyedia: {detail}",
@@ -371,6 +404,8 @@ export const messages = {
     "{provider} berhenti saat memori server ini hampir habis. Kurangi jumlah agen yang bekerja bersamaan, lalu kirim ulang pesan.",
   "error.provider.lowMemoryStoppedHosted":
     "{provider} berhenti saat memori server ini hampir habis. Kurangi jumlah agen yang bekerja bersamaan, lalu kirim ulang pesan. Paket yang lebih besar menyediakan lebih banyak memori untuk server.",
+  "error.provider.lowMemoryStoppedComputer":
+    "{provider} berhenti saat memori komputer ini hampir habis. Kurangi jumlah agen yang bekerja bersamaan, lalu kirim ulang pesan.",
   "error.provider.chatgptPageFailed": "OpenBot gagal membuka halaman koneksi ChatGPT.",
   "error.provider.noneReady": "Belum ada penyedia agen yang siap.",
   "error.provider.claudeTurnActive": "Tunggu hingga giliran aktif Claude selesai sebelum menyegarkan konteksnya.",
@@ -443,6 +478,10 @@ export const messages = {
     "Cursor tidak mengirim daftar modelnya. Pilih Hubungkan untuk masuk lagi ke Cursor. Jika pesan ini tetap muncul, pastikan paket Cursor Anda mencakup model.",
   "error.provider.geminiNoModels":
     "Gemini tidak mengirim daftar modelnya. Pilih Hubungkan untuk masuk lagi dengan Google. Jika pesan ini tetap muncul, pastikan akun Google Anda dapat menggunakan Gemini.",
+  "error.provider.geminiModelsVerifyAccount":
+    "Google harus memverifikasi akun Google ini sebelum Gemini dapat menggunakannya. Masuk ke aplikasi Google Antigravity dengan akun ini dan selesaikan langkah verifikasinya. Lalu pilih Hubungkan.",
+  "error.provider.geminiModelsAccountRefused":
+    "Google tidak mengizinkan akun Google ini menggunakan Gemini. Masuk lagi dengan akun ini tidak membantu. Pilih Hubungkan dan masuk dengan akun Google lain.",
   "error.provider.clineArchivePath": "Arsip Cline memiliki jalur yang tidak sesuai.",
   "error.provider.clinePackageMismatch": "Paket Cline tidak sesuai dengan katalog runtime.",
   "error.provider.clineChecksum": "Checksum runtime Cline tidak cocok.",
@@ -472,6 +511,8 @@ export const messages = {
   "error.provider.mistralSignIn": "Masuk dengan Mistral atau atur MISTRAL_API_KEY untuk menggunakan Mistral.",
   "error.provider.hermesMissing": "Hermes Agent belum terinstal. Instal, lalu coba lagi.",
   "error.provider.hermesNotStarted": "Hermes Agent gagal dimulai. Jalankan `hermes --version` di terminal.",
+  "error.provider.hermesOutdated":
+    "Hermes Agent {version} tidak dapat terhubung ke OpenBot di Windows. Jalankan `hermes update` di terminal untuk memperbaruinya ke versi 0.23.6 atau yang lebih baru, lalu mulai ulang OpenBot.",
   "error.provider.hermesVersionUnreadable": "Gagal membaca versi Hermes Agent.",
   "error.provider.hermesSignIn":
     "Masuk dengan Nous Portal atau jalankan `hermes setup` di terminal untuk menggunakan Hermes.",
@@ -496,10 +537,16 @@ export const messages = {
   "error.provider.usageLimitReached": "Akun mencapai batas penggunaan.",
   "error.provider.claudeContextFull":
     "Obrolan ini terlalu panjang untuk Claude. OpenBot memulai sesi Claude Code baru dengan riwayat obrolan. Coba lagi.",
+  "error.provider.claudeCompactionStopped":
+    "Claude berulang kali memadatkan obrolan ini, tetapi tetap terlalu penuh. Pesan berikutnya memulai sesi Claude baru. Agen mungkin melupakan detail, jadi ulangi hal penting. Jika terjadi lagi dan model mendukung, perbesar “Padatkan obrolan saat mencapai” di Pengaturan server → Penyedia.",
   "error.provider.codexContextFull":
     "Obrolan ini terlalu panjang untuk {provider}. OpenBot memulai sesi {provider} baru dengan riwayat obrolan terbaru. Kirim ulang pesan Anda. Jika pesan ini muncul lagi, buka pengaturan agen dan mulai obrolan baru.",
   "error.provider.codexContextRestarted":
     "Obrolan ini terlalu panjang untuk {provider}. OpenBot memulai sesi {provider} baru dengan riwayat obrolan terbaru dan mengirim ulang pesan Anda.",
+  "error.provider.codexCompactionRefused":
+    "{provider} menolak memadatkan obrolan ini. OpenBot memulai sesi {provider} baru dengan riwayat obrolan terbaru. Agen mungkin melupakan detail lama. Kirim ulang pesan Anda. Jika pesan ini muncul lagi, mulai obrolan baru.",
+  "error.provider.codexCompactionRestarted":
+    "{provider} menolak memadatkan obrolan ini. OpenBot memulai sesi {provider} baru dengan riwayat obrolan terbaru dan mengirim ulang pesan Anda. Agen mungkin melupakan detail lama.",
   "error.provider.claudeApiKeyNoCredit":
     "Saldo kredit kunci API Anthropic terlalu rendah. Paket Claude tidak menanggung biaya permintaan dengan kunci API. Tambahkan kredit di Anthropic Console atau masuk ke Claude di Pengaturan dan pilih akun Claude di menu model agen.",
   "error.provider.claudeAccountNoCredit":
@@ -516,6 +563,8 @@ export const messages = {
     "Layanan Claude memblokir permintaan ini. Biasanya ini masalah singkat di pihak Claude, bukan masalah akun Anda. Kirim ulang pesan dalam beberapa menit.",
   "error.provider.foreignReasoning":
     "{provider} tidak menerima penalaran sebelumnya dalam obrolan ini karena penalaran itu diterima oleh akun atau kunci API lain. OpenBot memulai sesi {provider} baru dengan riwayat obrolan. Coba lagi.",
+  "error.provider.pinnedReasoning":
+    "{provider} tidak dapat mengirim obrolan ini ke penyedia model yang diizinkan oleh pengaturan {provider} Anda karena hanya penyedia yang membuat penalaran sebelumnya dalam obrolan ini yang dapat membacanya. Kirim ulang pesan Anda untuk memulai sesi {provider} baru dengan riwayat obrolan.",
   "error.provider.blankHistoryText":
     "Model tidak menerima obrolan ini karena riwayat tersimpannya memuat pesan kosong. OpenBot memulai sesi {provider} baru dengan riwayat obrolan. Coba lagi.",
   "error.provider.duplicateToolResult":
@@ -570,12 +619,16 @@ export const messages = {
     "Ukuran obrolan ini terlalu besar untuk dikirim ke model. Penyebabnya sering kali gambar di obrolan. OpenBot memulai sesi {provider} baru dengan riwayat obrolan. Coba lagi.",
   "error.provider.opencodeSessionRejected":
     "OpenCode menolak permintaan tanpa memberikan alasan. Ini dapat terjadi pada obrolan panjang atau setelah pergantian model. OpenBot memulai sesi OpenCode baru dengan riwayat obrolan. Coba lagi. Jika kesalahan berlanjut, pilih model lain atau tingkat upaya lebih rendah.",
+  "error.provider.opencodeRequestRefused":
+    "Penyedia model menolak obrolan ini. OpenBot memulai sesi OpenCode baru dengan riwayat obrolan. Jika kesalahan ini muncul lagi, kirim pesan di utas baru atau pilih model lain.\n{detail}",
   "error.provider.opencodeInputRefused":
     "Model menolak isi obrolan ini tanpa memberikan alasan. Penyebabnya mungkin file dalam obrolan, seperti PDF atau gambar. OpenBot memulai sesi OpenCode baru dengan riwayat obrolan. Kirim ulang pesan tanpa file atau pilih model lain.",
+  "error.provider.opencodeImageRequestCancelled":
+    "Penyedia model menghentikan permintaan dengan gambar Anda tanpa memberikan alasan. OpenBot melanjutkan obrolan ini tanpa gambar tersebut. Kirim ulang pesan tanpa gambar atau pilih model yang dapat membaca gambar.",
   "error.provider.opencodeCompactionFailed":
     "Model gagal merangkum obrolan panjang ini untuk menyediakan ruang di jendela konteksnya. OpenBot memulai sesi OpenCode baru dengan riwayat obrolan. Coba lagi. Jika kesalahan berlanjut, pilih model yang lebih canggih.",
   "error.provider.museMcpStartupFault":
-    "Muse gagal memulai server MCP dan memblokir MCP dalam sesi ini. OpenBot memulai sesi Muse baru dengan riwayat obrolan. Coba lagi. Jika kesalahan berlanjut, nonaktifkan Kendali Komputer atau server MCP yang gagal untuk agen ini.",
+    "Muse Code gagal memulai server MCP dan memblokir MCP dalam sesi ini. OpenBot memulai sesi Muse Code baru dengan riwayat obrolan. Coba lagi. Jika kesalahan berlanjut, nonaktifkan Kendali Komputer atau server MCP yang gagal untuk agen ini.",
   "error.provider.claudeSessionMissing":
     "Claude Code gagal menemukan sesi tersimpan obrolan ini. OpenBot memulai sesi Claude Code baru dengan riwayat obrolan. Coba lagi.",
   "error.provider.claudeMcpHistoryRefused":
@@ -624,6 +677,8 @@ export const messages = {
     "Google harus memverifikasi akun Google ini sebelum Gemini dapat menggunakannya. Di tab Antigravity pertama di browser Anda, klik “Verify” dan selesaikan langkah-langkah Google. Lalu coba lagi.",
   "error.provider.geminiSignInAccountRefused":
     "Google tidak mengizinkan akun Google ini menggunakan Gemini. Tab Antigravity pertama di browser Anda menunjukkan alasannya. Perbaiki masalah di halaman itu, atau gunakan akun Google lain. Lalu coba lagi.",
+  "error.provider.geminiSignInCheckUnreachable":
+    "Gemini tidak dapat menghubungi Google untuk memeriksa status masuk. Periksa koneksi jaringan komputer yang menjalankan OpenBot, dan VPN atau proksinya jika digunakan. Lalu coba lagi.",
   "error.provider.geminiSignInGoogleUnreachable":
     "Google menerima proses masuk, tetapi setelah itu Gemini tidak dapat menghubungi Google. Periksa koneksi jaringan komputer yang menjalankan OpenBot, dan proksinya jika digunakan. Lalu coba lagi.",
   "error.provider.geminiSignInSetupFailed":
@@ -638,6 +693,10 @@ export const messages = {
     "Layanan model menolak permintaan. Pilih model lain atau periksa akses Anda ke model ini di layanan tersebut.",
   "error.provider.modelServiceRefusedReason":
     "Layanan model menolak permintaan: {reason}. Pilih model lain atau periksa akses Anda ke model ini di layanan tersebut.",
+  "error.provider.openrouterGuardrailBlocked":
+    "Perlindungan OpenRouter terhadap injeksi prompt memblokir permintaan ini. Kunci Anda berfungsi. Di openrouter.ai, atur Prompt injection detection ke Flag atau Off. Obrolan atau utas ini menyimpan teks yang diblokir. Jika tidak bisa mengubah setelan ini, lanjutkan di yang baru.",
+  "error.provider.openrouterGuardrailBlockedPatterns":
+    "Perlindungan OpenRouter terhadap injeksi prompt memblokir permintaan ini. Kunci Anda berfungsi. Di openrouter.ai, atur Prompt injection detection ke Flag atau Off. Obrolan atau utas ini menyimpan teks yang diblokir. Jika tidak bisa mengubah setelan ini, lanjutkan di yang baru.\nPola: {patterns}",
   "error.provider.messageTooLarge":
     "OpenBot menghentikan {provider} karena mengirim pesan berukuran lebih dari {limit} MB.",
   "error.provider.customAgentIdInvalid":
@@ -693,6 +752,12 @@ export const messages = {
   "error.provider.accountAlreadyAdded": "Akun {provider} ini sudah terhubung.",
   "error.provider.accountAlreadyAddedFromBrowser":
     "Google masuk dengan akun {provider} yang sudah terhubung. Google menggunakan akun yang aktif di browser web Anda. Untuk menambahkan akun lain, pilih Tambahkan akun dengan kode, lalu pilih akun di halaman Google.",
+  "error.provider.accountNeedsSignIn":
+    "Akun {provider} ini sudah ada di daftar ({account}), tetapi perlu masuk lagi. Pilih Masuk lagi pada akun itu di Pengaturan server → Penyedia.",
+  "error.provider.accountNeedsSignInFromBrowser":
+    "Google masuk dengan akun {provider} yang sudah ada di daftar ({account}), tetapi perlu masuk lagi. Pilih Masuk lagi pada akun itu. Untuk menambahkan akun lain, pilih Tambahkan akun dengan kode, lalu pilih akun di halaman Google.",
+  "error.provider.claudeAccountAlreadyAdded":
+    "Akun Claude ini sudah terhubung. Untuk menambahkan akun Claude lain, keluar dari situs web Claude di browser Anda, lalu tambahkan akun itu lagi.",
   "error.provider.accountDefault": "Akun {provider} pertama tidak dapat dihapus.",
   "error.provider.accountUsesKey":
     "Akun {provider} ini menggunakan kunci API yang tersimpan dan tidak memiliki sesi masuk. Ubah kunci di Pengaturan server → Penyedia.",
@@ -707,6 +772,18 @@ export const messages = {
   "error.provider.accountsReadOnly":
     "Akun penyedia yang tersimpan tidak dapat dibaca. Perbarui OpenBot sebelum mengubahnya.",
   "error.provider.accountSignedOut": "Anda sudah keluar dari akun {provider} ini. Masuk lagi.",
+  "error.provider.poolSignedOut": "Akun 1 {provider} sudah keluar. {reason}",
+  "error.provider.poolSignedOutNamed": "Akun {provider} “{account}” sudah keluar. {reason}",
+  "error.provider.poolLeftOut":
+    "Semua akun lain berada di luar kumpulan. Masuk lagi atau kembalikan akun ke kumpulan di Pengaturan server > Penyedia.",
+  "error.provider.poolLimited":
+    "Semua akun lain mencapai batas penggunaan. Masuk lagi di Pengaturan server > Penyedia, atau kirim ulang pesan setelah batas direset.",
+  "error.provider.poolLimitedUntil":
+    "Semua akun lain mencapai batas penggunaan. Masuk lagi di Pengaturan server > Penyedia, atau kirim ulang pesan setelah {time}.",
+  "error.provider.poolLeftOutOrLimited":
+    "Akun lain berada di luar kumpulan atau mencapai batas penggunaan. Masuk lagi atau kembalikan akun ke kumpulan di Pengaturan server > Penyedia.",
+  "error.provider.poolNoneReady":
+    "Tidak ada akun lain yang siap di kumpulan. Masuk lagi atau periksa akun di Pengaturan server > Penyedia.",
   "error.provider.sessionSettingUnavailable": "Pengaturan ini tidak tersedia dalam sesi penyedia saat ini.",
   "error.provider.sessionSettingInvalid": "Nilai ini tidak tersedia untuk pengaturan tersebut.",
   "error.provider.sessionSettingsBusy": "Tunggu hingga giliran saat ini selesai sebelum mengubah pengaturan sesi.",
@@ -738,47 +815,49 @@ export const messages = {
   "error.provider.piThreadStopped":
     "Pi berhenti tiba-tiba sebelum menyelesaikan giliran ini. Kirim pesan untuk melanjutkan.",
   "error.provider.piModelInvalid": "Pilih model Pi yang mencantumkan penyedianya.",
+  "error.provider.piNetwork":
+    "OpenBot gagal terhubung ke penyedia model. Periksa koneksi jaringan komputer yang menjalankan OpenBot, lalu coba lagi.\n{detail}",
   "error.provider.piToolInvalid": "Alat mengembalikan hasil yang tidak valid.",
   "error.provider.piSignIn": "Gunakan /login di Pi pada komputer host. Tutup Pi setelah proses masuk selesai.",
-  "error.provider.museBusy": "Sesi Muse sedang sibuk.",
-  "error.provider.museStopped": "Klien Muse tidak berjalan.",
-  "error.provider.museUnexpectedProvider": "Muse mengembalikan penyedia model yang tidak sesuai.",
-  "error.provider.museNoActiveTurn": "Muse tidak memiliki giliran aktif yang dapat diarahkan.",
-  "error.provider.museInvalidProtocol": "Muse mengembalikan respons protokol yang tidak valid.",
-  "error.provider.museNotStarted": "Muse gagal dimulai.",
-  "error.provider.museNativeWindows": "Muse memerlukan program asli Windows yang dapat dijalankan.",
-  "error.provider.museStartTimeout": "Waktu inisialisasi Muse habis.",
-  "error.provider.museStartStopped": "Muse berhenti saat inisialisasi.",
-  "error.provider.museProtocolVersion": "Versi protokol Muse tidak didukung.",
-  "error.provider.museHistoryRequired": "Muse harus menyimpan riwayat sesi.",
-  "error.provider.museRequestUnsupported": "Permintaan server Muse tidak didukung.",
+  "error.provider.museBusy": "Sesi Muse Code sedang sibuk.",
+  "error.provider.museStopped": "Klien Muse Code tidak berjalan.",
+  "error.provider.museUnexpectedProvider": "Muse Code mengembalikan penyedia model yang tidak sesuai.",
+  "error.provider.museNoActiveTurn": "Muse Code tidak memiliki giliran aktif yang dapat diarahkan.",
+  "error.provider.museInvalidProtocol": "Muse Code mengembalikan respons protokol yang tidak valid.",
+  "error.provider.museNotStarted": "Muse Code gagal dimulai.",
+  "error.provider.museNativeWindows": "Muse Code memerlukan program asli Windows yang dapat dijalankan.",
+  "error.provider.museStartTimeout": "Waktu inisialisasi Muse Code habis.",
+  "error.provider.museStartStopped": "Muse Code berhenti saat inisialisasi.",
+  "error.provider.museProtocolVersion": "Versi protokol Muse Code tidak didukung.",
+  "error.provider.museHistoryRequired": "Muse Code harus menyimpan riwayat sesi.",
+  "error.provider.museRequestUnsupported": "Permintaan server Muse Code tidak didukung.",
   "error.provider.museConnectionFailed":
-    "Koneksi Muse gagal. Lanjutkan percakapan untuk memulihkan riwayat yang tersimpan.",
-  "error.provider.museChatStopped": "Muse berhenti saat menulis balasan ini. Kirim ulang pesan Anda.",
-  "error.provider.museUnknownSession": "Sesi Muse tidak dikenal.",
+    "Koneksi Muse Code gagal. Lanjutkan percakapan untuk memulihkan riwayat yang tersimpan.",
+  "error.provider.museChatStopped": "Muse Code berhenti saat menulis balasan ini. Kirim ulang pesan Anda.",
+  "error.provider.museUnknownSession": "Sesi Muse Code tidak dikenal.",
   "error.provider.museInvalidToolResult": "Hasil alat OpenBot tidak valid.",
-  "error.provider.museMcpRequired": "Muse harus mendukung server MCP sesi.",
-  "error.provider.museSessionMismatch": "Muse mengembalikan sesi yang berbeda.",
-  "error.provider.museCompactRejected": "Muse tidak menerima pemadatan.",
-  "error.provider.museTurnMismatch": "Muse mengembalikan giliran yang berbeda.",
-  "error.provider.museHistoryMismatch": "Riwayat Muse mencakup lebih dari satu sesi.",
-  "error.provider.museRecoveryFailed": "Muse gagal memulihkan peristiwa yang hilang.",
-  "error.provider.museHistoryStalled": "Kursor riwayat Muse tidak bergerak maju.",
-  "error.provider.museApprovalUnavailable": "Muse tidak menawarkan jawaban persetujuan ini.",
-  "error.provider.museHistoryOwner": "Riwayat Muse berasal dari sesi lain.",
-  "error.provider.museHistoryMissing": "Muse tidak mengembalikan riwayat sesi.",
-  "error.provider.museEmptyInput": "Muse memerlukan teks atau gambar.",
-  "error.provider.museMethodUnsupported": "Muse tidak mendukung {method}.",
-  "error.provider.museTurnFailed": "Giliran Muse gagal.",
+  "error.provider.museMcpRequired": "Muse Code harus mendukung server MCP sesi.",
+  "error.provider.museSessionMismatch": "Muse Code mengembalikan sesi yang berbeda.",
+  "error.provider.museCompactRejected": "Muse Code tidak menerima pemadatan.",
+  "error.provider.museTurnMismatch": "Muse Code mengembalikan giliran yang berbeda.",
+  "error.provider.museHistoryMismatch": "Riwayat Muse Code mencakup lebih dari satu sesi.",
+  "error.provider.museRecoveryFailed": "Muse Code gagal memulihkan peristiwa yang hilang.",
+  "error.provider.museHistoryStalled": "Kursor riwayat Muse Code tidak bergerak maju.",
+  "error.provider.museApprovalUnavailable": "Muse Code tidak menawarkan jawaban persetujuan ini.",
+  "error.provider.museHistoryOwner": "Riwayat Muse Code berasal dari sesi lain.",
+  "error.provider.museHistoryMissing": "Muse Code tidak mengembalikan riwayat sesi.",
+  "error.provider.museEmptyInput": "Muse Code memerlukan teks atau gambar.",
+  "error.provider.museMethodUnsupported": "Muse Code tidak mendukung {method}.",
+  "error.provider.museTurnFailed": "Giliran Muse Code gagal.",
   "error.provider.museModelUnavailable":
-    "Muse tidak dapat menggunakan model ini. Muse mungkin tidak tersedia di negara tempat agen ini berjalan atau akun ini tidak memiliki akses ke model tersebut. Pilih model lain, lalu coba lagi.\n{detail}",
+    "Muse Code tidak dapat menggunakan model ini. Muse Code mungkin tidak tersedia di negara tempat agen ini berjalan atau akun ini tidak memiliki akses ke model tersebut. Pilih model lain, lalu coba lagi.\n{detail}",
   "error.provider.museSavedKeyFailed":
-    "Muse gagal menyelesaikan permintaan ini. Muse menggunakan kunci API Meta yang tersimpan, bukan data masuk Anda. Ganti kunci atau hapus di Pengaturan untuk menggunakan data masuk Anda.\n{detail}",
+    "Muse Code gagal menyelesaikan permintaan ini. Muse Code menggunakan kunci API Meta yang tersimpan, bukan data masuk Anda. Ganti kunci atau hapus di Pengaturan untuk menggunakan data masuk Anda.\n{detail}",
   "error.provider.museProfileUnsupported":
-    "Muse tidak dapat membuat profil tanpa akses ke alat eksternal. Gunakan penyedia lain untuk membuat profil, lalu pilih Muse untuk agen.",
+    "Muse Code tidak dapat membuat profil tanpa akses ke alat eksternal. Gunakan penyedia lain untuk membuat profil, lalu pilih Muse Code untuk agen.",
   "error.provider.museAuthUnverified":
-    "Autentikasi Muse belum diverifikasi. Hubungkan di komputer host atau atur kunci API Meta.",
-  "error.provider.museSignIn": "Masuk ke Muse di komputer host untuk melanjutkan.",
+    "Autentikasi Muse Code belum diverifikasi. Hubungkan di komputer host atau atur kunci API Meta.",
+  "error.provider.museSignIn": "Masuk ke Muse Code di komputer host untuk melanjutkan.",
   "error.provider.inceptionSignIn": "Tambahkan kunci API Inception untuk melanjutkan.",
   "error.provider.deepseekSignIn": "Tambahkan kunci API DeepSeek untuk melanjutkan.",
   "error.provider.openrouterKeyLimit":

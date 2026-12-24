@@ -153,6 +153,8 @@ export const messages = {
   "settings.externalLinks.useCommand": "استخدام",
   "settings.externalLinks.fallback.title": "تعذّر فتح {name}",
   "settings.externalLinks.fallback.description": "فُتح الرابط في المتصفح الافتراضي.",
+  "settings.linkSource.title": "إخبار المواقع بأنك أتيت من OpenBot",
+  "settings.linkSource.description": "يضيف utm_source=openbot إلى روابط الويب التي تفتحها من الدردشة.",
   "settings.sendShortcut.title": "اختصار الإرسال",
   "settings.sendShortcut.description": "اختر المفاتيح التي ترسل رسالة على هذا الجهاز والمتصفح.",
   "settings.chatOrder.description":
@@ -220,6 +222,15 @@ export const messages = {
     other: "تغيير {count} وكيل",
   },
   "settings.agentModels.newModel": "النموذج الجديد",
+  "settings.agentModels.keepEffort": "الإبقاء على الحالي",
+  "settings.agentModels.effortReplaced": {
+    zero: "{count} وكيل سينتقل إلى {effort}، لأن {model} لا يوفر مستوى جهده الحالي.",
+    one: "{count} وكيل سينتقل إلى {effort}، لأن {model} لا يوفر مستوى جهده الحالي.",
+    two: "{count} وكيلان سينتقلان إلى {effort}، لأن {model} لا يوفر مستوى جهدهما الحالي.",
+    few: "{count} وكلاء سينتقلون إلى {effort}، لأن {model} لا يوفر مستوى جهدهم الحالي.",
+    many: "{count} وكيلًا سينتقلون إلى {effort}، لأن {model} لا يوفر مستوى جهدهم الحالي.",
+    other: "{count} وكيل سينتقلون إلى {effort}، لأن {model} لا يوفر مستوى جهدهم الحالي.",
+  },
   "settings.agentModels.alreadyUse": {
     zero: "{count} وكيل يستخدمه بالفعل.",
     one: "{count} وكيل يستخدمه بالفعل.",
@@ -430,11 +441,14 @@ export const messages = {
   "settings.notch.xwayland.title": "يلزم إعادة التشغيل",
   "settings.notch.xwayland.description":
     "على Wayland، يجب أن يستخدم OpenBot ‏XWayland ليعرض Dynamic Island فوق التطبيقات الأخرى. حتى ذلك الحين، لا تظهر الجزيرة.",
+  "settings.notch.xwayland.unsupportedTitle": "غير معروض على سطح المكتب هذا",
   "settings.notch.xwayland.unsupported":
     "على سطح مكتب Wayland هذا، لا يمكن أن تظهر Dynamic Island فوق التطبيقات الأخرى.",
   "settings.notch.xwayland.restart": "إعادة التشغيل",
   "settings.notch.idle.title": "عرض الجزيرة في وضع الخمول",
   "settings.notch.idle.description": "عرض شعار OpenBot والتحية عند عدم وجود حالة نشطة.",
+  "settings.notch.idle.descriptionNotch":
+    "عرض شعار OpenBot والتحية عند عدم وجود حالة نشطة. على شاشة ذات نتوء، حرّك المؤشر إلى النتوء لرؤيتهما.",
   "settings.notch.displays.title": "العرض على شاشات إضافية",
   "settings.notch.displays.description": "عرض Dynamic Island على الشاشات الخارجية المتصلة.",
   "settings.notch.haptics.title": "الاستجابة اللمسية",
@@ -976,7 +990,7 @@ export const messages = {
   "settings.voice.language.automatic": "تلقائي",
   "settings.voice.pause.title": "التوقف قبل الإرسال",
   "settings.voice.pause.description":
-    "في المحادثة الصوتية، يرسل OpenBot كلماتك عندما تتوقف عن الكلام لهذه المدة. اختر توقفًا أطول إذا كنت تتكلم ببطء أو تتوقف للتفكير. صوت Codex المباشر يحدد النهاية بنفسه.",
+    "في المحادثة الصوتية، يرسل OpenBot كلماتك عندما تتوقف عن الكلام لهذه المدة. اختر توقفًا أطول إذا كنت تتكلم ببطء أو تتوقف للتفكير. صوت Codex وGemini المباشر يحدد النهاية بنفسه.",
   "settings.voice.pause.seconds": "{seconds} ث",
   "settings.voice.pause.custom": "مخصّص",
   "settings.voice.pause.range": "أدخل مدة من {min} إلى {max} ثوانٍ.",
@@ -1030,6 +1044,14 @@ export const messages = {
   "settings.voice.talkKey.reset": "إعادة الضبط",
   "settings.tab.keyboard.title": "لوحة المفاتيح",
   "settings.tab.keyboard.description": "غيّر اختصارات لوحة المفاتيح على هذا الجهاز.",
+  "settings.tab.readAloud.title": "القراءة بصوت عالٍ",
+  "settings.tab.readAloud.description": "استمع إلى النص الذي تحدده في أي تطبيق على هذا الحاسوب.",
+  "settings.readAloud.voice.title": "صوت القراءة",
+  "settings.readAloud.cloudNotice":
+    "يرسل OpenBot النص الذي تستمع إليه إلى {provider}، بعد أن يزيل كلمات المرور ومفاتيح API التي يتعرّف عليها.",
+  "settings.readAloud.checkKey": "تحقق من مفتاح API الخاص بـ {provider} في الإعدادات > القراءة بصوت عالٍ.",
+  "settings.readAloud.keepLoaded.title": "إبقاء النموذج محمّلًا",
+  "settings.readAloud.keepLoaded.description": "تبدأ القراءة أسرع، لكن OpenBot يستخدم ذاكرة أكبر.",
   "settings.shortcuts.section": "الاختصارات",
   "settings.shortcuts.fixed.section": "اختصارات ثابتة",
   "settings.shortcuts.command.readSelection": "قراءة النص المحدد بصوت عالٍ",
@@ -1071,6 +1093,10 @@ export const messages = {
   "settings.voice.live.account": "الحساب",
   "settings.voice.live.accountAutomatic": "تلقائي",
   "settings.voice.live.accountDescription": "حساب ChatGPT الذي يستخدمه الصوت المباشر. اختر حسابًا تتضمن خطته الصوت.",
+  "settings.voice.live.model": "النموذج",
+  "settings.voice.live.modelAutomatic": "تلقائي",
+  "settings.voice.live.modelDescription":
+    "يُطبَّق على محادثتك الصوتية التالية. يُبقي «تلقائي» على النموذج القياسي. ويستخدم الخادم الذي يعمل بإصدار أقدم من OpenBot النموذج القياسي أيضًا.",
   "settings.voice.server.section": "خادم الصوت",
   "settings.voice.server.title": "خادم متوافق مع OpenAI",
   "settings.voice.server.notSetUp": "غير مُعدّ",
@@ -1091,6 +1117,7 @@ export const messages = {
   "settings.voice.server.route.speechModel": "نموذج الردود المنطوقة",
   "settings.voice.server.route.voice": "الصوت",
   "settings.voice.server.route.missing": "غير موجود على هذا الخادم",
+  "settings.voice.server.route.other": "نماذج أخرى على هذا الخادم",
   "settings.voice.server.connect": "اتصال",
   "settings.voice.server.connecting": "جارٍ الاتصال…",
   "settings.voice.server.probeFailed": "تعذّر الاتصال بخادم الصوت.",
@@ -1292,6 +1319,12 @@ export const messages = {
     "يحتوي {server} بالفعل على وكلاء بهذه الأسماء: {names}. يضيف النسخ وكيلًا ثانيًا لكل واحد منهم. كل نسخة وكيل منفصل له دردشاته وملفاته وذكرياته.",
   "settings.transfer.copy.duplicatesConfirm": "نسخ المكررين",
   "settings.transfer.copy.copying": "جارٍ النسخ…",
+  "settings.transfer.copy.preparing": "جارٍ تجهيز الوكلاء على {server}…",
+  "settings.transfer.copy.downloading": "جارٍ استلام الوكلاء من {server}…",
+  "settings.transfer.copy.uploading": "جارٍ إرسال الوكلاء إلى {server}…",
+  "settings.transfer.copy.installing": "جارٍ إضافة الوكلاء إلى {server}…",
+  "settings.transfer.copy.stalled":
+    "لم تصل بيانات منذ 30 ثانية. يحاول OpenBot مرة أخرى. إذا لم يرد الخادم، يتوقف النسخ ويعرض خطأ.",
   "settings.transfer.copy.done": {
     zero: "لم يُنسخ أي وكيل إلى {server}.",
     one: "نُسخ وكيل واحد إلى {server}.",
